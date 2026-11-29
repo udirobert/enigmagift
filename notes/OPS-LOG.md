@@ -882,9 +882,40 @@ pre-commit prettier pass reflowed `terms.html` and split the
 whitespace-insensitive (`verify-pages-build.mjs`), not weakened.
 
 Minting is CLI-only on the Fly machine (`scripts/mint-creator.mjs mint|list|revoke`,
-see [OPS.md](OPS.md)). No creators minted yet — first link is an owner decision.
+see [OPS.md](OPS.md)). The first token was minted later the same day (see the
+next entry).
 The commission path is covered by three new regression tests (attribution,
 idempotent accrual on real amounts, self-referral voiding); suite 65/65.
+
+## Founding Creators opened to the public — 2026-11-29 (later the same day)
+
+Backend v36 (`deployment-01M8KD3W6VC9Z2PW3XYE9S3WBJ`) opens the program:
+`POST /api/creators` self-serve mint (rate-limited 3/IP/hour, no auth —
+attribution costs nothing, payouts are reviewed against the ledger) and
+`GET /api/creators/leaderboard` (handles + aggregates only; voids and revoked
+creators excluded). `/api/health` 200 on both hosts; the live leaderboard
+returns valid empty JSON.
+
+Pages deployment `https://beb59fdb.enigmagift.pages.dev` ships the public
+`/creators` page (live leaderboard via external `creators-board.js`, required
+by the CSP), `/creators/AGENTS.md` (machine-readable brief so someone else's
+agent can claim a link and promote it on their human's behalf), and the
+terms/claim-a-link copy. API contract docs in [API.md](API.md) verified at 41
+routes; suite 67/67 with three new regression tests (mint validation + rate
+limit, public-link attribution through a real verified sale, leaderboard
+privacy and void semantics).
+
+Progress on the same day: the first creator token (`quincybob`) was minted by
+the owner via the CLI, the HeyGen MCP server was wired into the agent
+environment (`https://mcp.heygen.com/mcp/v1/`, OAuth pending the owner's
+browser login) ahead of the contest film sprint, and the day's commits were
+pushed to GitHub (`main` at `af83b53`) under the `udirobert` account. CI
+(`verify`) green.
+
+Ops notes for this entry: the Fly machine auto-stopped once idle and had to be
+started for the SSH mint; the local test suite showed intermittent
+`server did not start` flakes on a heavily loaded machine (10s readiness
+window) — rerun before believing a boot failure.
 
 ## Test trails currently in the DB (for re-verification)
 
