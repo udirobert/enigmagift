@@ -56,6 +56,7 @@ const env = {
   STRIPE_API_KEY: '', // mark-paid must fail closed; also blocks stripe fetch
   ROOM_PROXY_SECRET: ROOM_SECRET,
   ENABLE_EXPERIMENTAL_ROUTES: 'true',
+  MAX_DRAFTS_PER_IP: '12', // room for the founding-creators upload tests alongside the earlier real uploads
 };
 
 let serverLog = '';
@@ -733,7 +734,7 @@ async function main() {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
     })).json();
     const refToken = sourceSeal.trailToken;
-    // one additional real /api/gifts (5 drafts total incl. earlier tests) — carries the source token as ref
+    // one additional real /api/gifts — carries the source token as ref
     const fd = new FormData();
     for (let i = 0; i < 5; i++) fd.append('photos', new Blob([readFileSync(PHOTO)]), `p${i}.jpg`);
     fd.append('mode', 'digital'); fd.append('tier', 'trail'); fd.append('ref', refToken);
@@ -749,6 +750,77 @@ async function main() {
     // destination overview records the referral token
     const dstOv = await (await fetch(`${BASE}/api/gifts/${newId}/overview`)).json();
     assert.equal(dstOv.gift.referredBy, refToken);
+  });
+
+  // ---------- founding creators (affiliate attribution) ----------
+  const CREATOR = 'c_testtoken1';
+  const REVOKED = 'c_revokedtok';
+  {
+    const db = new DatabaseSync(join(tmp, 'test.db'));
+    db.prepare('INSERT INTO creators (token, handle, payout_email) VALUES (?,?,?)').run(CREATOR, 'testmaker', 'pay@test.example');
+    db.prepare("INSERT INTO creators (token, handle, payout_email, revoked_at) VALUES (?,?,?,datetime('now'))").run(REVOKED, 'gone', 'other@test.example');
+    db.close();
+  }
+
+  await t('a live creator ref attributes the gift; unknown and revoked refs are ignored', async () => {
+    const make = async (ref) => {
+      const fd = new FormData();
+      for (let i = 0; i < 5; i++) fd.append('photos', new Blob([readFileSync(PHOTO)]), `p${i}.jpg`);
+      fd.append('mode', 'digital'); fd.append('tier', 'trail'); fd.append('direction', 'someone');
+      fd.append('ref', ref);
+      const r = await fetch(`${BASE}/api/gifts`, { method: 'POST', body: fd });
+      assert.equal(r.status, 201, `upload with ref ${ref}`);
+      return (await r.json()).giftId;
+    };
+    const attributed = await make(CREATOR);
+    assert.equal(dbGet('SELECT referred_by FROM gifts WHERE id=?', attributed)?.referred_by, CREATOR);
+    assert.equal(
+      dbGet("SELECT COUNT(*) c FROM events WHERE gift_id=? AND name='referred'", attributed).c,
+      1,
+      'the referred event must be logged once',
+    );
+    // a revoked token stops attributing immediately
+    assert.equal(dbGet('SELECT referred_by FROM gifts WHERE id=?', await make(REVOKED))?.referred_by, null);
+    // an unknown token is silently ignored, never an error
+    assert.equal(dbGet('SELECT referred_by FROM gifts WHERE id=?', await make('c_nobodyknows'))?.referred_by, null);
+  });
+
+  await t('a verified payment accrues one 30% commission, idempotently, on what was actually paid', async () => {
+    const id = seed('trail', CREATOR);
+    assert.equal(await postWebhook(id, { amount_total: 499 }), 200);
+    const row = dbGet('SELECT * FROM commissions WHERE gift_id=?', id);
+    assert.equal(row?.creator_token, CREATOR);
+    assert.equal(row?.amount_minor, 149, 'floor(30% of 499p)');
+    assert.equal(row?.status, 'accrued');
+    // a second verified landing (lost webhook replay) must not double-credit
+    assert.equal(await postWebhook(id, { amount_total: 499, id: `cs_${crypto.randomUUID()}` }), 200);
+    assert.equal(dbGet('SELECT COUNT(*) c FROM commissions WHERE gift_id=?', id).c, 1);
+    // commission follows the real amount: a set sale is 30% of £19
+    const setId = seed('set', CREATOR);
+    assert.equal(await postWebhook(setId, { amount_total: 1900 }), 200);
+    assert.equal(dbGet('SELECT amount_minor FROM commissions WHERE gift_id=?', setId)?.amount_minor, 570);
+  });
+
+  await t('self-referrals are voided; trail-token referrals and rejected payments earn nothing', async () => {
+    // the creator buying through their own link earns nothing — recorded as void
+    const selfId = seed('trail', CREATOR);
+    {
+      const db = new DatabaseSync(join(tmp, 'test.db'));
+      db.prepare('UPDATE gifts SET buyer_email=? WHERE id=?').run('PAY@test.example', selfId);
+      db.close();
+    }
+    assert.equal(await postWebhook(selfId, { amount_total: 499 }), 200);
+    const voided = dbGet('SELECT status, reason FROM commissions WHERE gift_id=?', selfId);
+    assert.equal(voided?.status, 'void');
+    assert.equal(voided?.reason, 'self_referral');
+    // a trail-token referral is attribution only — no commission row exists
+    const trailRef = seed('trail', 'source-fixture');
+    assert.equal(await postWebhook(trailRef, { amount_total: 499 }), 200);
+    assert.equal(dbGet('SELECT COUNT(*) c FROM commissions WHERE gift_id=?', trailRef).c, 0);
+    // a rejected (mismatched) payment never accrues
+    const bad = seed('trail', CREATOR);
+    assert.equal(await postWebhook(bad, { amount_total: 3 }), 400);
+    assert.equal(dbGet('SELECT COUNT(*) c FROM commissions WHERE gift_id=?', bad).c, 0);
   });
 
   // ---------- room-gift recipient links (tabletop pilot) ----------

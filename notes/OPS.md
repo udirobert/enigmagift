@@ -13,16 +13,16 @@ truth, not a chronological release diary.
 
 ## Current topology
 
-| Piece | Production location | Notes |
-|---|---|---|
-| Frontend | Cloudflare Pages, `https://enigmagift.pages.dev` | Static Vite build plus Pages Function proxy for `/api/*`. Deploy with `npm run deploy:pages`. |
-| Backend | Fly.io, `https://enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad` | Node/Express/SQLite. Persistent `/data` volume holds the database and uploads. |
-| Experimental pilots | Cloudflare Worker `https://enigmagift-room.trustfall.workers.dev` | Tabletop/photo-gift pilot. Enabled only because `ENABLE_EXPERIMENTAL_ROUTES=true`. |
-| Vision | SandBase → Cloudflare Workers AI → Groq → Google Gemini | Cloudflare uses Mistral first, then Qwen. `VISION_PROVIDERS` can restrict the chain for incidents or benchmarks. |
-| World generation | fal.ai queued TRELLIS.2 | Scoped `FAL_KEY`; production path validated. |
-| Portrait | Recraft | Optional. Currently not configured in production. |
-| Email | Resend | Code exists. Currently not configured for customer email because no owned sending domain is verified. |
-| Payments | Stripe Payment Links + signed webhook | Webhook is the source of truth for `paid`. |
+| Piece               | Production location                                                          | Notes                                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Frontend            | Cloudflare Pages, `https://enigmagift.pages.dev`                             | Static Vite build plus Pages Function proxy for `/api/*`. Deploy with `npm run deploy:pages`.                    |
+| Backend             | Fly.io, `https://enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad` | Node/Express/SQLite. Persistent `/data` volume holds the database and uploads.                                   |
+| Experimental pilots | Cloudflare Worker `https://enigmagift-room.trustfall.workers.dev`            | Tabletop/photo-gift pilot. Enabled only because `ENABLE_EXPERIMENTAL_ROUTES=true`.                               |
+| Vision              | SandBase → Cloudflare Workers AI → Groq → Google Gemini                      | Cloudflare uses Mistral first, then Qwen. `VISION_PROVIDERS` can restrict the chain for incidents or benchmarks. |
+| World generation    | fal.ai queued TRELLIS.2                                                      | Scoped `FAL_KEY`; production path validated.                                                                     |
+| Portrait            | Recraft                                                                      | Optional. Currently not configured in production.                                                                |
+| Email               | Resend                                                                       | Code exists. Currently not configured for customer email because no owned sending domain is verified.            |
+| Payments            | Stripe Payment Links + signed webhook                                        | Webhook is the source of truth for `paid`.                                                                       |
 
 Netlify remains only as a legacy mirror; Cloudflare Pages is canonical.
 
@@ -33,22 +33,22 @@ Netlify remains only as a legacy mirror; Cloudflare Pages is canonical.
 Secret values live only in Fly secrets, provider dashboards, or gitignored local
 `*.env` files. Never commit or print them.
 
-| Name | Production state | Purpose / notes |
-|---|---|---|
-| `SANDBASE_API_KEY` | configured | Primary vision provider. Current key is a small capped pilot key; monitor balance. |
-| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | configured | Workers AI vision fallback. Token should remain account-scoped Workers AI Read only. |
-| `GROQ_API_KEY` | configured | Fast secondary vision fallback. Free-tier output-token limits mean truncation must fail over. |
-| `GEMINI_API_KEY` | configured | Final compatibility fallback. |
-| `VISION_PROVIDERS` | unset | Optional comma-separated allowlist: `sandbase,cloudflare,groq,gemini`. Leave unset normally. |
-| `FAL_KEY` | configured | Scoped TRELLIS.2 execution plus upload/request permissions. It cannot read billing; use the fal dashboard for balance. |
-| `STRIPE_WEBHOOK_SECRET` | configured | Verifies `POST /api/stripe/webhook`. |
-| `STRIPE_API_KEY` | missing | Optional restricted Checkout-read key. Until configured, `mark-paid` fails closed. |
-| `RECRAFT_API_KEY` | missing | Optional portrait generation. Requires prepaid Recraft API units; Studio credits do not apply. |
-| `RESEND_API_KEY` / `MAIL_FROM` | missing | Transactional email. Do not enable for customers until an owned domain is verified. |
-| `ROOM_PROXY_SECRET` | configured | Must be the same value in Fly and the pilot Worker. Never commit it. |
-| `ENABLE_EXPERIMENTAL_ROUTES` | `true` | Preserves the already-live experimental tabletop/photo pilots. |
-| `ALLOW_UNPAID_SEAL` | unset/false | Must remain false in production. |
-| `MAX_DRAFTS_PER_DAY` | default 200 | Global draft-cost circuit breaker. |
+| Name                                             | Production state | Purpose / notes                                                                                                        |
+| ------------------------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `SANDBASE_API_KEY`                               | configured       | Primary vision provider. Current key is a small capped pilot key; monitor balance.                                     |
+| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | configured       | Workers AI vision fallback. Token should remain account-scoped Workers AI Read only.                                   |
+| `GROQ_API_KEY`                                   | configured       | Fast secondary vision fallback. Free-tier output-token limits mean truncation must fail over.                          |
+| `GEMINI_API_KEY`                                 | configured       | Final compatibility fallback.                                                                                          |
+| `VISION_PROVIDERS`                               | unset            | Optional comma-separated allowlist: `sandbase,cloudflare,groq,gemini`. Leave unset normally.                           |
+| `FAL_KEY`                                        | configured       | Scoped TRELLIS.2 execution plus upload/request permissions. It cannot read billing; use the fal dashboard for balance. |
+| `STRIPE_WEBHOOK_SECRET`                          | configured       | Verifies `POST /api/stripe/webhook`.                                                                                   |
+| `STRIPE_API_KEY`                                 | missing          | Optional restricted Checkout-read key. Until configured, `mark-paid` fails closed.                                     |
+| `RECRAFT_API_KEY`                                | missing          | Optional portrait generation. Requires prepaid Recraft API units; Studio credits do not apply.                         |
+| `RESEND_API_KEY` / `MAIL_FROM`                   | missing          | Transactional email. Do not enable for customers until an owned domain is verified.                                    |
+| `ROOM_PROXY_SECRET`                              | configured       | Must be the same value in Fly and the pilot Worker. Never commit it.                                                   |
+| `ENABLE_EXPERIMENTAL_ROUTES`                     | `true`           | Preserves the already-live experimental tabletop/photo pilots.                                                         |
+| `ALLOW_UNPAID_SEAL`                              | unset/false      | Must remain false in production.                                                                                       |
+| `MAX_DRAFTS_PER_DAY`                             | default 200      | Global draft-cost circuit breaker.                                                                                     |
 
 Local provider files such as `server/sandbase.env`, `server/cloudflare.env`,
 `server/groq.env`, `server/fal.env`, `server/recraft.env`, and
@@ -125,6 +125,35 @@ verified in Resend. The shared Resend test sender is not a production solution.
 
 Stripe validation evidence and historical incidents are in
 [OPS-LOG.md](OPS-LOG.md).
+
+### Founding Creators (affiliate commissions)
+
+- Creator tokens (`c_…`) are share links (`/?ref=c_…`), not gifts: they only
+  attribute a purchase. Minting is owner-only via the CLI — there is
+  deliberately no HTTP mint route:
+
+  ```bash
+  fly -a enigmagift-api ssh console -C "node /app/scripts/mint-creator.mjs mint <handle> <payout-email>"
+  # list tokens + accrued totals: mint-creator.mjs list
+  # revoke a link:                    mint-creator.mjs revoke <token>
+  ```
+
+- A verified payment (webhook or server-verified `mark-paid`) accrues one
+  commission row per (creator, gift): 30% of what the buyer actually paid.
+  Self-referrals are recorded as `void`, never paid. Replays are idempotent via
+  the `commissions_once` index.
+- Payouts are manual: `ops-report.mjs` lists commissions by status and the
+  "payable now" tally (accrued > 30 days). Pay by PayPal, record it:
+
+  ```sql
+  UPDATE commissions SET status='paid', paid_at=datetime('now') WHERE creator_token=? AND status='accrued' AND created_at <= datetime('now','-30 days');
+  ```
+
+- Public terms live in `public/terms.html` ("creator commissions"): £10 payout
+  threshold, 30-day refund clawback, revocation semantics. Change the terms
+  before changing any of these numbers.
+- Refunds claw back accrued (unpaid) commission — void the row for the refunded
+  gift manually; Stripe refunds are not webhooked.
 
 ---
 
@@ -225,7 +254,8 @@ Review:
 4. `webhook_ok` events versus Stripe webhook deliveries;
 5. world/portrait status counts and stale jobs;
 6. recipient funnel events once real sessions exist;
-7. volume size and backup freshness.
+7. creator-referred sales and the commission ledger (accrued vs payable);
+8. volume size and backup freshness.
 
 Reconcile fal.ai, SandBase, Recraft, and Stripe dashboards over the same time
 window. Treat synthetic webhook events separately from real Stripe deliveries.

@@ -105,6 +105,21 @@ console.log('total:', one('SELECT COUNT(*) c FROM trails').c,
 console.log('\n-- packs --');
 console.log(q('SELECT id, credits_left, purchase_gift_id FROM packs'));
 
+// Founding Creators — attribution and the commission ledger. Degrades
+// gracefully on a DB predating the tables.
+try {
+  console.log('\n-- founding creators --');
+  console.log('live creators:', one('SELECT COUNT(*) c FROM creators WHERE revoked_at IS NULL').c,
+    '| revoked:', one('SELECT COUNT(*) c FROM creators WHERE revoked_at IS NOT NULL').c);
+  console.log('creator-referred gifts:', one("SELECT COUNT(*) c FROM gifts WHERE referred_by LIKE 'c_%'").c,
+    '| of which paid:', one("SELECT COUNT(*) c FROM gifts WHERE referred_by LIKE 'c_%' AND paid=1").c);
+  console.log('commissions by status:', q('SELECT status, COUNT(*) n, SUM(amount_minor) minor FROM commissions GROUP BY status'));
+  const payable = q("SELECT creator_token, COUNT(*) n, SUM(amount_minor) minor FROM commissions WHERE status='accrued' AND created_at <= datetime('now','-30 days') GROUP BY creator_token");
+  console.log('payable now (accrued >30 days):', payable.length ? payable : 'none');
+} catch {
+  console.log('\n-- founding creators: tables not present (old schema) --');
+}
+
 console.log('\n-- entitlement/payoff integrity --');
 console.log('paid but not delivery-entitled:', safeOne('SELECT COUNT(*) c FROM gifts WHERE paid=1 AND COALESCE(delivery_entitled,0)=0').c);
 console.log('sealed but not delivery-entitled (legacy rows blocked at read time):', safeOne("SELECT COUNT(*) c FROM gifts WHERE status='sealed' AND COALESCE(delivery_entitled,0)=0").c);
