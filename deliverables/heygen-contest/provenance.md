@@ -27,6 +27,7 @@ Screen-area method: full-frame qualifying footage counts as 100% screen area. If
 - Authenticated HeyGen MCP account observed: Papa Jams (`papaandthejimjams@gmail.com`).
 - Account allowance observed before generation: Free plan, 3 of 3 videos left this month, reset 2026-11-30.
 - Account allowance observed after G1-G3: 0 of 3 videos left this month; G4-G6 must wait for reset or HeyGen contest-access assistance.
+- Codex/ChatGPT-side MCP connection also reached HeyGen successfully but G4 was rejected with `402 insufficient_credit`; this proves the exhaustion is account-level rather than Devin-client-specific.
 - Official rules §4.6: ordinary free accounts receive 3 video generations/month, max 15s at 768p, shared with web-app usage; insufficient allowance for necessary contest participation can be escalated to HeyGen support.
 - Official rules §5.1: only clips generated through `mcp.heygen.com/mcp/v1/` using OAuth in a compatible agent qualify.
 - Official rules §9.3: do not strip, falsify, or conceal supplied watermarks/content credentials; retain original exports.

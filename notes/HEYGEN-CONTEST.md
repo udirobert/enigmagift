@@ -360,3 +360,12 @@ Draft tools answer:
 - G2 establishing photograph completed and archived: video id `73b9bf3436544e27a5a3de3bec89adca`, seed `290102`, 8s.
 - G3 hero reveal completed and archived through `image_to_video` from G2's final frame: video id `1077bd47ee5d440e92d8bc64a1757802`, seed `290103`, 10s. Contact-sheet review shows the photograph frame receding into the room successfully.
 - November free generation allowance is now exhausted (0/3). G4-G6 are ready in `deliverables/heygen-contest/prompts/batch-01.md` and wait for reset or contest-access assistance.
+
+
+### 2026-11-29 — Claude/Codex contest-access test
+
+- HeyGen support initially described the MCP route as free but did not confirm contest-specific overage access.
+- Claude Code was connected successfully to HeyGen MCP using OAuth, but Claude Code itself could not run because its Anthropic API credit balance was too low.
+- Codex was connected successfully to HeyGen MCP using OAuth. Codex could call `get_account_info`, confirming the same Papa Jams free account and 0/3 videos remaining.
+- Codex was then configured with least-privilege approval for only `text_to_video`, `image_to_video`, and `reference_to_video`. A real G4 `text_to_video` submission reached HeyGen but was rejected with `402 insufficient_credit`: “You have used up your free videos for this month.”
+- Conclusion: connecting through Claude/Codex does **not** bypass the account-level free allowance. Additional contest access still requires HeyGen support intervention or the Nov 30 allowance reset.
