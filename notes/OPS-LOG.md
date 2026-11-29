@@ -12,13 +12,13 @@ Some sections below were current when written and may now be superseded.
 
 ## Topology
 
-| Piece | Where | Notes |
-|---|---|---|
-| Frontend | Cloudflare Pages — `enigmagift.pages.dev` (project `enigmagift`) | `npm run deploy:pages` (canonical; includes payment-link verification). `/api/*` proxied to Fly by `functions/api/[[path]].js`; `/*` → `index.html` via `_redirects`. Netlify (`enigmagift.netlify.app`) still live as legacy mirror. |
-| Backend | Fly.io — `enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad` | `fly deploy` from `server/`. 512MB shared-cpu-1x, `/data` volume for SQLite + uploads. |
-| Gift pilot | Cloudflare Worker `enigmagift-room` — `https://enigmagift-room.trustfall.workers.dev` | Personal photo creation at `?photo=1`; sample-room editor at `?make=1&sample=1`. `npm run deploy:room` builds `dog-gift-tabletop/dist` and deploys `dog-gift-tabletop/wrangler.jsonc`. Static assets + `worker.ts` proxying `/api/health` and the `/api/room-gifts` and `/api/photo-gifts` routes to Fly. Deploy the Fly API first. |
-| Vision | SandBase `api.sandbase.ai/v1` (primary), Cloudflare Workers AI then Groq (privacy-conscious fallbacks), Google Gemini (final fallback) | Keys held as Fly secrets + local gitignored provider env files. `VISION_PROVIDERS` can pin the enabled provider set for incident response. |
-| World generation | fal.ai queued TRELLIS.2 (`fal-ai/trellis-2`) | Scoped key held as Fly secret `FAL_KEY` + local `server/fal.env` (gitignored). |
+| Piece            | Where                                                                                                                                  | Notes                                                                                                                                                                                                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend         | Cloudflare Pages — `enigmagift.pages.dev` (project `enigmagift`)                                                                       | `npm run deploy:pages` (canonical; includes payment-link verification). `/api/*` proxied to Fly by `functions/api/[[path]].js`; `/*` → `index.html` via `_redirects`. Netlify (`enigmagift.netlify.app`) still live as legacy mirror.                                                                                               |
+| Backend          | Fly.io — `enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad`                                                                  | `fly deploy` from `server/`. 512MB shared-cpu-1x, `/data` volume for SQLite + uploads.                                                                                                                                                                                                                                              |
+| Gift pilot       | Cloudflare Worker `enigmagift-room` — `https://enigmagift-room.trustfall.workers.dev`                                                  | Personal photo creation at `?photo=1`; sample-room editor at `?make=1&sample=1`. `npm run deploy:room` builds `dog-gift-tabletop/dist` and deploys `dog-gift-tabletop/wrangler.jsonc`. Static assets + `worker.ts` proxying `/api/health` and the `/api/room-gifts` and `/api/photo-gifts` routes to Fly. Deploy the Fly API first. |
+| Vision           | SandBase `api.sandbase.ai/v1` (primary), Cloudflare Workers AI then Groq (privacy-conscious fallbacks), Google Gemini (final fallback) | Keys held as Fly secrets + local gitignored provider env files. `VISION_PROVIDERS` can pin the enabled provider set for incident response.                                                                                                                                                                                          |
+| World generation | fal.ai queued TRELLIS.2 (`fal-ai/trellis-2`)                                                                                           | Scoped key held as Fly secret `FAL_KEY` + local `server/fal.env` (gitignored).                                                                                                                                                                                                                                                      |
 
 Frontend and backend are **not** on the same host. Pages is static-only (+ the
 `/api` proxy Function), so all state (DB, uploads) lives on the Fly volume.
@@ -27,21 +27,21 @@ Frontend and backend are **not** on the same host. Pages is static-only (+ the
 
 ## Secrets & where they live
 
-| Secret | Primary home | Backup / local |
-|---|---|---|
-| `SANDBASE_API_KEY` | Fly app secret (`fly -a enigmagift-api secrets set …`) | `server/sandbase.env` (gitignored) |
-| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | Fly app secrets, same `secrets set` flow | `server/cloudflare.env` (gitignored); token is account-scoped Workers AI Read only; first fallback |
-| `GROQ_API_KEY` | Fly app secret, same `secrets set` flow | `server/groq.env` (gitignored); free tier is fast but output-rate-limited; secondary fallback |
-| `VISION_PROVIDERS` (optional) | Fly config/secret value | comma-separated allowlist: `sandbase,cloudflare,groq,gemini`; normally unset |
-| `FAL_KEY` | Fly app secret (`fly -a enigmagift-api secrets set …`) | `server/fal.env` (gitignored); scoped to TRELLIS.2 plus upload/request permissions |
-| `RECRAFT_API_KEY` | Fly app secret, same `secrets set` flow | env or a `server/*.env` file (gitignored); optional — portrait skipped without it |
-| `VITE_STRIPE_LINK_TRAIL` / `_HIDE` / `_SET` | inlined at build time (legacy single `VITE_STRIPE_LINK` maps to the Hide link) | the three `buy.stripe.com` Payment Link URLs (£4.99 / £9.99 / £19) |
-| `STRIPE_WEBHOOK_SECRET` | Fly app secret | Stripe dashboard → Webhooks → the `whsec_…` for the `/api/stripe/webhook` endpoint |
-| `STRIPE_API_KEY` (optional) | Fly app secret | lets `mark-paid` verify the checkout session server-side. **Without it mark-paid fails closed** — only the signed webhook sets `paid` |
-| `ALLOWED_ORIGINS` (optional) | Fly app secret | comma-separated CORS allowlist; defaults to the deployed Pages/Netlify domains + localhost |
-| `ROOM_PROXY_SECRET` | Fly app secret **and** Cloudflare Worker secret — the same value in both | 32 random bytes as 64 hex; shared edge→API proof so room-gift creates bucket per real client IP. Never committed; `.dev.vars` is gitignored |
-| `ENABLE_EXPERIMENTAL_ROUTES` | Fly app secret/config value | currently `true` in production to preserve the already-live room/photo pilots behind an explicit operator opt-in; unset it when those pilots move off the canonical API |
-| Gemini key (fallback) | Fly app secret or explicit `server/.env` / `server/sandbase.env` | sibling-project `.env` scanning was removed; keys are never discovered across `~/Dev` |
+| Secret                                           | Primary home                                                                   | Backup / local                                                                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SANDBASE_API_KEY`                               | Fly app secret (`fly -a enigmagift-api secrets set …`)                         | `server/sandbase.env` (gitignored)                                                                                                                                      |
+| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | Fly app secrets, same `secrets set` flow                                       | `server/cloudflare.env` (gitignored); token is account-scoped Workers AI Read only; first fallback                                                                      |
+| `GROQ_API_KEY`                                   | Fly app secret, same `secrets set` flow                                        | `server/groq.env` (gitignored); free tier is fast but output-rate-limited; secondary fallback                                                                           |
+| `VISION_PROVIDERS` (optional)                    | Fly config/secret value                                                        | comma-separated allowlist: `sandbase,cloudflare,groq,gemini`; normally unset                                                                                            |
+| `FAL_KEY`                                        | Fly app secret (`fly -a enigmagift-api secrets set …`)                         | `server/fal.env` (gitignored); scoped to TRELLIS.2 plus upload/request permissions                                                                                      |
+| `RECRAFT_API_KEY`                                | Fly app secret, same `secrets set` flow                                        | env or a `server/*.env` file (gitignored); optional — portrait skipped without it                                                                                       |
+| `VITE_STRIPE_LINK_TRAIL` / `_HIDE` / `_SET`      | inlined at build time (legacy single `VITE_STRIPE_LINK` maps to the Hide link) | the three `buy.stripe.com` Payment Link URLs (£4.99 / £9.99 / £19)                                                                                                      |
+| `STRIPE_WEBHOOK_SECRET`                          | Fly app secret                                                                 | Stripe dashboard → Webhooks → the `whsec_…` for the `/api/stripe/webhook` endpoint                                                                                      |
+| `STRIPE_API_KEY` (optional)                      | Fly app secret                                                                 | lets `mark-paid` verify the checkout session server-side. **Without it mark-paid fails closed** — only the signed webhook sets `paid`                                   |
+| `ALLOWED_ORIGINS` (optional)                     | Fly app secret                                                                 | comma-separated CORS allowlist; defaults to the deployed Pages/Netlify domains + localhost                                                                              |
+| `ROOM_PROXY_SECRET`                              | Fly app secret **and** Cloudflare Worker secret — the same value in both       | 32 random bytes as 64 hex; shared edge→API proof so room-gift creates bucket per real client IP. Never committed; `.dev.vars` is gitignored                             |
+| `ENABLE_EXPERIMENTAL_ROUTES`                     | Fly app secret/config value                                                    | currently `true` in production to preserve the already-live room/photo pilots behind an explicit operator opt-in; unset it when those pilots move off the canonical API |
+| Gemini key (fallback)                            | Fly app secret or explicit `server/.env` / `server/sandbase.env`               | sibling-project `.env` scanning was removed; keys are never discovered across `~/Dev`                                                                                   |
 
 Note: `RECRAFT_API_KEY` spends **API units**, which are billed separately
 from the Recraft Studio subscription credits (those only flow through MCP
@@ -58,7 +58,7 @@ TRELLIS.2 execution plus the upload/request permissions needed to run it.
 ### Secrets hygiene (how we stay secure)
 
 - **Secret values live only in**: Fly secrets (`fly -a enigmagift-api secrets
-  set …`), the Stripe dashboard, and gitignored local `*.env` files. Never in
+set …`), the Stripe dashboard, and gitignored local `*.env` files. Never in
   committed files, docs, screenshots, or commit messages.
 - `STRIPE_WEBHOOK_SECRET` (`whsec_…`) is a Fly secret; docs reference it by
   name only. The Payment Link URLs (`buy.stripe.com/…`) are **public by
@@ -68,7 +68,7 @@ TRELLIS.2 execution plus the upload/request permissions needed to run it.
   (`whsec_` + 16+ chars), `sk-…` vendor keys, live/test secret-key prefixes,
   GitHub tokens, AWS keys, private keys, `Bearer …` tokens, and
   `api_key`/`password` assignments — and blocks the commit on a match. Docs
-  may mention the *prefix* (`whsec_…`) but never a full value, and must not
+  may mention the _prefix_ (`whsec_…`) but never a full value, and must not
   quote the hook's raw regexes (write them with a character-class shim, e.g.
   `s[k]_[a-z]+ive_`, so the doc itself doesn't trip the scan).
 - Audit anytime (bracket shims keep the command itself out of the scan):
@@ -80,7 +80,6 @@ TRELLIS.2 execution plus the upload/request permissions needed to run it.
 - If a secret ever does leak: rotate it in the provider (Stripe: roll the
   webhook secret; SandBase/fal/Recraft/Resend: revoke the key), set the new
   value as a Fly secret, redeploy, then scrub history only if the repo is private.
-
 
 ### Required explicit runtime flags
 
@@ -116,8 +115,9 @@ fly deploy
 ```
 
 Gotchas:
+
 - **Run from `server/`, not the repo root.** `fly.toml` says `dockerfile =
-  "Dockerfile"`; relative to the repo root that file doesn't exist (it's
+"Dockerfile"`; relative to the repo root that file doesn't exist (it's
   `server/Dockerfile`). Deploy from `server/` so the build context is right.
 - After `secrets set`, the machine is rebuilt automatically; a subsequent
   `fly deploy` picks up the latest commit.
@@ -293,9 +293,9 @@ readable photo if no source is recorded.
 
 - **State** lives on the gift row: `world_status`
   (`pending → worlding → ready|failed`) + `world_file` + `world_started_at`
-  + `world_ready_at`. Timing: `gifts.read_ready_at` stamps when the read
-  finishes, and both the pipeline and world log their duration
-  (`ready in <N>s`, `… (source photo N)`).
+  - `world_ready_at`. Timing: `gifts.read_ready_at` stamps when the read
+    finishes, and both the pipeline and world log their duration
+    (`ready in <N>s`, `… (source photo N)`).
 - **Build cost/latency:** fal currently charges **$0.30 at 1024p**; the first
   controlled fal build completed in **25s**. The reveal scene polls
   `GET /api/trail/:token/world-status` every 5s and shows the world once
@@ -308,7 +308,7 @@ readable photo if no source is recorded.
   `world_status=failed` and the reveal shows a static note (the letter, code
   and trail are unaffected). A machine restart mid-build leaves `worlding`
   stuck; `world_started_at` marks it stale after 10 min, and the world route
-  + `buildWorld` self-heal it on the next trigger.
+  - `buildWorld` self-heal it on the next trigger.
 - **Volume growth:** one ~2MB GLB per sealed gift. Watch it with the rest of
   the volume (`fly volumes info` / `fly machine list` for disk).
 - Big build-context warning (node_modules ~81MB) is harmless; `.dockerignore`
@@ -378,11 +378,11 @@ The app detects `?paid=1` on return (or on window focus), calls
 
 **Payment Links (live, GBP, one-off):**
 
-| Tier | Price | Payment Link | Product |
-|---|---|---|---|
-| The Trail (digital) | £4.99 | `https://buy.stripe.com/cNi6oIgAj4mSa63acb8EM02` | EnigmaGift The Trail |
-| The Hide (physical + code) | £9.99 | `https://buy.stripe.com/6oU9AUesb1aGcebckj8EM03` | EnigmaGift The Hide |
-| The Set (3-hunt pack) | £19.00 | `https://buy.stripe.com/7sYfZiabV6v0emj0BB8EM04` | EnigmaGift The Set |
+| Tier                       | Price  | Payment Link                                     | Product              |
+| -------------------------- | ------ | ------------------------------------------------ | -------------------- |
+| The Trail (digital)        | £4.99  | `https://buy.stripe.com/cNi6oIgAj4mSa63acb8EM02` | EnigmaGift The Trail |
+| The Hide (physical + code) | £9.99  | `https://buy.stripe.com/6oU9AUesb1aGcebckj8EM03` | EnigmaGift The Hide  |
+| The Set (3-hunt pack)      | £19.00 | `https://buy.stripe.com/7sYfZiabV6v0emj0BB8EM04` | EnigmaGift The Set   |
 
 **Webhook destination** (Workbench): `we_1UeCkTLt1uz9HoCmDJXgjDYr` ("enigmagift-paid"),
 URL `https://enigmagift-api.fly.dev/api/stripe/webhook`, listening to
@@ -596,7 +596,6 @@ Also: `fly -a enigmagift-api logs --no-tail | grep -i "stripe webhook"` for
 endpoint errors. Every verified webhook is logged as a `webhook_ok` event
 (`server/index.js`), which is what makes the gap check possible.
 
-
 ## Backup and restore
 
 The SQLite database and uploads are customer data; the Fly volume is durable
@@ -803,7 +802,7 @@ ops-report counts. The right long-term shape is continuous off-volume backup
   pushes merge through GitHub, with force pushes and branch deletion disabled.
   The first CI run covering the Pages verifier passed as run `45663687944`.
 - fal.ai migration: a scoped production runtime key named `EnigmaGift production
-  runtime` was created for TRELLIS.2 execution plus upload/request permissions,
+runtime` was created for TRELLIS.2 execution plus upload/request permissions,
   stored only in gitignored `server/fal.env` (0600) and Fly secret `FAL_KEY`.
   A local controlled build produced a valid 1.50MB GLB in 25s. Backend image
   `deployment-01M8CB5MJ58ADSPF7PX2W34TK5` deployed the migration; `/api/health`
@@ -821,7 +820,6 @@ ops-report counts. The right long-term shape is continuous off-volume backup
   `https://20d3511d.enigmagift.pages.dev`; `/privacy` now names fal.ai as the
   world-generation processor and SandBase only as the vision processor. Direct
   API health and Pages `/api/health` both returned 200 after deployment.
-
 
 ## Vision fallback expansion — 2026-11-26
 
@@ -865,6 +863,28 @@ ops-report counts. The right long-term shape is continuous off-volume backup
 - `VISION_PROVIDERS` is available as an emergency/benchmark allowlist
   (`sandbase,cloudflare,groq,gemini`). Leave it unset in normal production so
   the full failover chain remains available.
+
+## Founding Creators release — 2026-11-29
+
+Backend v35 (`deployment-01M8JNKWWTQM0YZSVX6V2G7QJH`, previous v34
+`deployment-01M8CE8FCKFCVGF53CVCDZGC79` held as rollback anchor) adds the
+`creators`/`commissions` tables, creator-ref attribution in gift creation, and
+idempotent 30% commission accrual on every verified payment path. Schema
+migration ran on boot; verified on the live volume via SSH:
+`creators: 0 | commissions: 0`. `/api/health` returned 200 on both
+`enigmagift-api.fly.dev` and the Pages proxy.
+
+Pages deployment `https://ad76097a.enigmagift.pages.dev` publishes the
+"creator commissions" terms section (verified live at `/terms`, 30% line
+present). The `deploy:pages` verification initially failed because the
+pre-commit prettier pass reflowed `terms.html` and split the
+`server-side JPEG re-encoding` phrase the verifier greps for; the check is now
+whitespace-insensitive (`verify-pages-build.mjs`), not weakened.
+
+Minting is CLI-only on the Fly machine (`scripts/mint-creator.mjs mint|list|revoke`,
+see [OPS.md](OPS.md)). No creators minted yet — first link is an owner decision.
+The commission path is covered by three new regression tests (attribution,
+idempotent accrual on real amounts, self-referral voiding); suite 65/65.
 
 ## Test trails currently in the DB (for re-verification)
 
