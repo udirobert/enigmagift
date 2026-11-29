@@ -25,7 +25,9 @@ if (html.includes('three.module-')) failures.push('index.html preloads the three
 if (html.includes('world.glb')) failures.push('index.html preloads the demo GLB');
 
 const terms = readFileSync(join(dist, 'terms.html'), 'utf8');
-if (!terms.includes('server-side JPEG re-encoding')) failures.push('terms do not describe server-side JPEG re-encoding');
+// whitespace-insensitive: prettier reflows HTML text, so the phrase may wrap
+const termsText = terms.replace(/\s+/g, ' ');
+if (!termsText.includes('server-side JPEG re-encoding')) failures.push('terms do not describe server-side JPEG re-encoding');
 
 if (failures.length) {
   console.error('pages build verification failed:');
