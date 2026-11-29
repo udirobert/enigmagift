@@ -16,11 +16,11 @@ The recipient never pays, signs up, or installs anything.
 
 ## Tiers
 
-| Tier | Price | Shape |
-|---|---:|---|
-| **The Trail** | £4.99 | Fully digital: three deduction rounds open the keepsake directly. |
-| **The Hide** | £9.99 | The digital trail, plus a physical object or note hidden at the place and a code entry before the keepsake. |
-| **The Set** | £19 | Three hunts total: the purchase hunt plus two further credits, each with its own recipient link. |
+| Tier          | Price | Shape                                                                                                       |
+| ------------- | ----: | ----------------------------------------------------------------------------------------------------------- |
+| **The Trail** | £4.99 | Fully digital: three deduction rounds open the keepsake directly.                                           |
+| **The Hide**  | £9.99 | The digital trail, plus a physical object or note hidden at the place and a code entry before the keepsake. |
+| **The Set**   |   £19 | Three hunts total: the purchase hunt plus two further credits, each with its own recipient link.            |
 
 Previews and re-sending the same link are free. One payment creates one
 published recipient link; Set credits create additional links.
@@ -132,6 +132,9 @@ live topology, provider state, rollback procedure, and operational boundaries.
   hunt pilot.
 - [KANECLI.md](KANECLI.md) — hackathon-specific verification guide for the
   photo-gift surface; not part of the core product documentation.
+- [notes/HEYGEN-CONTEST.md](notes/HEYGEN-CONTEST.md) — production brief for
+  the HeyGen Video Contest candidate film "Someone Saved You a Seat";
+  contest-specific, not part of the core product documentation.
 
 ### Craft references
 
