@@ -1,0 +1,4 @@
+shot_id,filename,heygen_video_id,prompt_version,generated_at,duration_sec,runtime_start,runtime_end,screen_area_pct,qualifying,notes
+shot01-test,shot01-test_g1_6255dc8bc9d94acb8e9c82b4f0e22108.mp4,6255dc8bc9d94acb8e9c82b4f0e22108,v1,2026-11-29T13:29:43Z,5,,,,yes,completed and archived; seed 290101; 1344x768; watermarked original retained
+shot02-establishing,shot02-establishing_g2_73b9bf3436544e27a5a3de3bec89adca.mp4,73b9bf3436544e27a5a3de3bec89adca,v1,2026-11-29T13:31:57Z,8,,,,yes,completed and archived; seed 290102; 1344x768; final frame asset a163da6e5da14f6cbead9556bf331bba
+shot03-hero,shot03-hero_g3_1077bd47ee5d440e92d8bc64a1757802.mp4,1077bd47ee5d440e92d8bc64a1757802,v1,2026-11-29T13:34:06Z,10,,,,yes,completed and archived; seed 290103; image_to_video from shot02 final frame; output labeled 7:4 at 1344x768

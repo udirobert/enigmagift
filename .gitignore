@@ -42,3 +42,11 @@ deliverables/kane-video/**/*.mov
 deliverables/kane-video/**/*.aiff
 deliverables/kane-video/**/*.mp3
 deliverables/kane-video/**/*.wav
+
+# HeyGen contest generated/source media — preserve locally, do not commit large assets
+deliverables/heygen-contest/**/*.mp4
+deliverables/heygen-contest/**/*.webm
+deliverables/heygen-contest/**/*.mov
+deliverables/heygen-contest/**/*.wav
+deliverables/heygen-contest/**/*.mp3
+deliverables/heygen-contest/**/*.aiff

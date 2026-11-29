@@ -348,3 +348,15 @@ Draft tools answer:
 - No horror corridor, uncanny face close-up, or melodramatic crying.
 - No public WIP posts.
 - No submission/posting without owner approval.
+
+## Production progress log
+
+### 2026-11-29 — MCP generation sprint started
+
+- Devin's authenticated HeyGen MCP session is connected as Papa Jams; qualifying generation is therefore available without the separate Vibe login.
+- Official rules re-check: ordinary free accounts receive 3 shared video generations/month, max 15s at 768p; contest access assistance is available when insufficient for necessary entries. Watermarks/provenance must not be stripped.
+- Compressed sprint adopted: six generations total, three before the Nov 30 allowance reset and three after. The required harmless test is useful shot 1.
+- G1 shot 1 completed and archived: video id `6255dc8bc9d94acb8e9c82b4f0e22108`, seed `290101`, 5s.
+- G2 establishing photograph completed and archived: video id `73b9bf3436544e27a5a3de3bec89adca`, seed `290102`, 8s.
+- G3 hero reveal completed and archived through `image_to_video` from G2's final frame: video id `1077bd47ee5d440e92d8bc64a1757802`, seed `290103`, 10s. Contact-sheet review shows the photograph frame receding into the room successfully.
+- November free generation allowance is now exhausted (0/3). G4-G6 are ready in `deliverables/heygen-contest/prompts/batch-01.md` and wait for reset or contest-access assistance.
