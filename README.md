@@ -140,7 +140,9 @@ live topology, provider state, rollback procedure, and operational boundaries.
   photo-gift surface; not part of the core product documentation.
 - [notes/HEYGEN-CONTEST.md](notes/HEYGEN-CONTEST.md) — production brief for
   the HeyGen Video Contest candidate film "Someone Saved You a Seat";
-  contest-specific, not part of the core product documentation.
+  contest-specific, not part of the core product documentation. Its companion
+  [notes/HEYGEN-CONTEST-RESEARCH.md](notes/HEYGEN-CONTEST-RESEARCH.md) holds the
+  HeyGen Video 1.0 field guide: prompt grammar, model limits, and technique.
 
 ### Craft references
 

@@ -38,7 +38,9 @@ The official rules control if the blog is looser.
 
 ### Practical generation constraint
 
-Qualifying free-plan generations are short clips, historically **15 seconds max at 768p**, and ordinary free allowances are small. The contest hub states free entrants receive an allowance through HeyGen MCP "enough for up to 3 entries" (exact amount lives in official rules §4.1 — verify the number before planning generation counts). Do not assume the access is already active.
+Qualifying free-plan generations are short clips, historically **15 seconds max at 768p**, and ordinary free allowances are small (the model page advertises 2 clips/day free). The contest hub states free entrants receive an allowance through HeyGen MCP "enough for up to 3 entries" (exact amount lives in official rules §4.1 — verify the number before planning generation counts). Do not assume the access is already active.
+
+**Compliance trap:** HeyGen's own agent-facing docs tell agents to use the API first, then the CLI. For this contest that route is disqualifying — **only footage generated through HeyGen MCP from the owner's own account counts toward the 70%**; web-app, API and CLI clips do not. Every qualifying generation goes through the MCP connection. Duration and enhancement limits, the official prompt grammar, the model's strengths and weaknesses (including its unreliability on paper motion and close hand work), and the launch films' last-frame-chaining technique are researched in [HEYGEN-CONTEST-RESEARCH.md](HEYGEN-CONTEST-RESEARCH.md) — read it before writing any shot prompt.
 
 First production task: generate one harmless test clip through HeyGen MCP and record the returned video ID. If access or monthly allowance blocks production, email `support@heygen.com` with the contest in the subject immediately.
 
@@ -133,34 +135,47 @@ Do not try to hit exactly 70%. Make the qualifying share obviously compliant.
 
 Use this as the baseline. Each shot should be a separate qualifying generation where possible, with at least one alternate generation for the hero transition.
 
-|   # | Target duration | Footage type             | Shot                                                                                                                                                                                                           | Purpose                                            |
-| --: | --------------: | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-|   1 |              5s | HeyGen                   | Close on a printed photograph or envelope on a wooden table; warm lamp light; a hand almost enters frame                                                                                                       | Immediate tactile hook                             |
-|   2 |              6s | HeyGen                   | Camera glides toward the photograph: a dining room, chairs, dog, folded note barely readable                                                                                                                   | Establish mystery and place                        |
-|   3 |           9–12s | HeyGen                   | **Hero transformation:** the photograph folds/unfolds into a miniature room rising from paper                                                                                                                  | Signature visual; must feel magical, not gimmicky  |
-|   4 |              7s | HeyGen                   | Dog at the edge of the room; collar/tag/paw movement implies a clue                                                                                                                                            | First object clue                                  |
-|   5 |              8s | HeyGen                   | Empty chairs around the table; one chair slightly pulled out                                                                                                                                                   | Emotional implication: someone is missing/expected |
-|   6 |              8s | HeyGen                   | Table details: plates, keys, coat, small objects arranged as if left mid-life                                                                                                                                  | Memory density                                     |
-|   7 |              8s | HeyGen                   | Folded note under a plate or beside the dog; paper opens just enough to reveal handwriting shape, not necessarily readable text                                                                                | Mystery tightens                                   |
-|   8 |           9–12s | HeyGen                   | Memory vignette: the room breathes through time — daylight/lamplight shift, objects subtly rearranged, chair now occupied only by implication                                                                  | Emotional turn                                     |
-|   9 |              6s | HeyGen                   | Photograph/room gently folds back into a physical print; the print is held or placed into an envelope. **Predetermined as a qualifying generation** — the 75%+ buffer must not depend on an edit-room decision | Return to the gift object                          |
-|  10 |            6–8s | Graphics/product capture | Minimal recipient-flow glimpse: photos/clues on web, no feature tour                                                                                                                                           | Product grounding inside 30% budget                |
-|  11 |            5–7s | Graphics                 | End card: `Someone saved you a seat.` → `Let the photographs lead them to it.` → `EnigmaGift`                                                                                                                  | Resolution and attribution                         |
+|   # | Target duration | Footage type             | Shot                                                                                                                                                                                                                                                                                      | Purpose                                            |
+| --: | --------------: | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+|   1 |              5s | HeyGen                   | Close on a printed photograph or envelope on a wooden table; warm lamp light; a hand almost enters frame                                                                                                                                                                                  | Immediate tactile hook                             |
+|   2 |              6s | HeyGen                   | Camera glides toward the photograph: a dining room, chairs, dog, folded note barely readable                                                                                                                                                                                              | Establish mystery and place                        |
+|   3 |           9–12s | HeyGen                   | **Hero transformation:** the photograph becomes the room — built by last-frame chaining from shot 2 (see RESEARCH §4); the change may land on the cut. **Do not ask the model to animate a paper fold** — paper motion is its weakest suite                                               | Signature visual; must feel magical, not gimmicky  |
+|   4 |              7s | HeyGen                   | Dog at the edge of the room; collar/tag/paw movement implies a clue                                                                                                                                                                                                                       | First object clue                                  |
+|   5 |              8s | HeyGen                   | Empty chairs around the table; one chair slightly pulled out                                                                                                                                                                                                                              | Emotional implication: someone is missing/expected |
+|   6 |              8s | HeyGen                   | Table details: plates, keys, coat, small objects arranged as if left mid-life                                                                                                                                                                                                             | Memory density                                     |
+|   7 |              8s | HeyGen                   | Folded note under a plate or beside the dog; paper opens just enough to reveal handwriting shape, not necessarily readable text                                                                                                                                                           | Mystery tightens                                   |
+|   8 |           9–12s | HeyGen                   | Memory vignette: the room breathes through time — daylight/lamplight shift, objects subtly rearranged, chair now occupied only by implication                                                                                                                                             | Emotional turn                                     |
+|   9 |              6s | HeyGen                   | Photograph/room returns to a physical print; the print rests on or is held in the envelope — hands still, at the frame edge (close hand work is the model's fastest degradation). **Predetermined as a qualifying generation** — the 75%+ buffer must not depend on an edit-room decision | Return to the gift object                          |
+|  10 |            6–8s | Graphics/product capture | Minimal recipient-flow glimpse: photos/clues on web, no feature tour                                                                                                                                                                                                                      | Product grounding inside 30% budget                |
+|  11 |            5–7s | Graphics                 | End card: `Someone saved you a seat.` → `Let the photographs lead them to it.` → `EnigmaGift`                                                                                                                                                                                             | Resolution and attribution                         |
 
 Expected generated footage: approximately 62–70 seconds. Expected total runtime: approximately 78–86 seconds. This leaves room for titles and product truth while staying comfortably above 70%.
 
 ### Generation style anchors
 
-Use consistent prompt language across generations:
+Every shot prompt must follow the **official HeyGen Video prompt grammar** — long and
+specific; name a real camera body/lens/move, never "cinematic"; ask for texture and then
+forbid the model's default corrections; rule out invented logos and lettering; say where
+things touch; describe the sound (room tone, two or three effects, distance) and add
+"no music"; set an explicit duration and a fixed seed, and record both in provenance.
+The full grammar, the good-at/bad-at matrix, and the launch-film techniques are in
+[HEYGEN-CONTEST-RESEARCH.md](HEYGEN-CONTEST-RESEARCH.md) §2 and §7 — including the two
+hard rules for our material: **paper motion and close hand work are the model's weakest
+suites** (hero transformation is built by last-frame chaining, changes land on the cut,
+hands stay at the frame edge or still).
+
+Consistent vocabulary across generations:
 
 - `intimate cinematic miniature interior`
-- `warm practical lamp light`
+- `shot on an ARRI Alexa Mini LF, 50mm T2, locked off on a tripod, shallow depth of field`
 - `handmade paper photograph texture`
 - `real wooden dining-room objects, gently imperfect`
-- `slow camera movement, shallow depth of field`
-- `emotionally quiet, no horror, no text artifacts`
+- `warm practical lamp light, muted colour, no teal-orange grade`
+- `no logos, no printed words, no lettering anywhere in frame`
+- `room tone + [two or three named effects], no music`
+- `emotionally quiet, no horror`
 
-Prefer rooms, hands, objects, animals, paper, light, and camera movement over photorealistic human faces. Human faces are the highest uncanny-valley risk and are unnecessary.
+Prefer rooms, hands at frame edges, objects, animals, paper, light, and camera movement over photorealistic human faces. Human faces are the highest uncanny-valley risk and are unnecessary.
 
 ## 8. Text, narration, and sound
 
@@ -174,15 +189,17 @@ Candidate text spine:
 4. `Someone saved you a seat.`
 5. `EnigmaGift`
 
-Sound matters more than narration:
+Sound matters more than narration — and Video 1.0 generates its own diegetic
+sound from the same prompt, so the plan is two layers:
 
-- paper texture and soft folds
-- wood, chair, ceramic, dog-tag foley
-- restrained warm piano/strings or original ambient texture
-- no commercial tracks
-- no exaggerated magical risers
+- **Generated beds (in every shot prompt):** room tone plus two or three named
+  effects with distances (paper settle, wood creak, ceramic tap, dog-tag jingle),
+  and an explicit "no music" clause — a music bed appears otherwise.
+- **Edit layer:** restrained warm piano/strings or original ambient texture, no
+  commercial tracks, no exaggerated magical risers, mixed over the generated beds.
 
-Audio must be owned or properly licensed. Keep licence/source notes in the provenance folder.
+Audio must be owned or properly licensed. Keep licence/source notes in the provenance
+folder. Dialogue, if any, fits at roughly 2.5 words per second of generated speech.
 
 ## 9. Production workflow
 
