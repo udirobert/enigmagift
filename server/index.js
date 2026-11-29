@@ -158,11 +158,9 @@ function draftCreationLimited(req, res) {
   );
   if (!rateLimit("gifts:global", maxPerDay, 24 * 60 * 60 * 1000)) {
     logEvent(null, null, "draft_global_limit_hit", { maxPerDay });
-    res
-      .status(503)
-      .json({
-        error: "the gift builder is full right now — please try again later",
-      });
+    res.status(503).json({
+      error: "the gift builder is full right now — please try again later",
+    });
     return true;
   }
   return false;
@@ -1045,12 +1043,10 @@ app.post("/api/gifts/:id/seal", (req, res) => {
   }
   if (!giftHasDeliveryEntitlement(g)) {
     logEvent(g.id, null, "seal_blocked_unpaid", null);
-    return res
-      .status(402)
-      .json({
-        error: "payment is still pending — try again once stripe confirms it",
-        paymentRequired: true,
-      });
+    return res.status(402).json({
+      error: "payment is still pending — try again once stripe confirms it",
+      paymentRequired: true,
+    });
   }
   // the code is stored as a scrypt hash only — the plaintext exists solely in
   // the response so the buyer can write it into the hidden thing (Hide tier)
@@ -1135,13 +1131,11 @@ app.post("/api/gifts/:id/mark-paid", async (req, res) => {
           recordCommission(g.id, s.amount_total);
           return res.json({ ok: true, paid: true, verified: true });
         }
-        return res
-          .status(402)
-          .json({
-            ok: false,
-            paid: false,
-            error: "session payment does not match gift",
-          });
+        return res.status(402).json({
+          ok: false,
+          paid: false,
+          error: "session payment does not match gift",
+        });
       }
     } catch (e) {
       console.error(`[mark-paid ${g.id}] stripe verify failed:`, e.message);
@@ -1394,6 +1388,81 @@ function recordCommission(giftId, amountMinor) {
     console.error(`[commission ${giftId}]`, e.message);
   }
 }
+
+const CREATOR_MINT_ORIGIN =
+  process.env.APP_ORIGIN || "https://enigmagift.pages.dev";
+
+/** Public self-serve mint — the Founding Creators door. Anyone (or their
+ * agent) can claim a link; the token is live immediately because attribution
+ * costs nothing: commission only accrues on a verified payment, self-referrals
+ * void, and payouts are manually reviewed against the ledger before any money
+ * moves. Handles are display-only; payout emails never appear in public
+ * responses. Rate-limited per IP. */
+app.post("/api/creators", (req, res) => {
+  if (limitOr429(res, `creators:${req.ip}`, 3, 60 * 60 * 1000)) return;
+  const handle =
+    typeof req.body?.handle === "string"
+      ? req.body.handle.trim().toLowerCase()
+      : "";
+  const payoutEmail =
+    typeof req.body?.payoutEmail === "string"
+      ? req.body.payoutEmail.trim().toLowerCase()
+      : "";
+  if (!/^[a-z0-9_-]{2,32}$/.test(handle)) {
+    return res
+      .status(400)
+      .json({ error: "handle must be 2-32 characters: a-z, 0-9, _ or -" });
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payoutEmail)) {
+    return res
+      .status(400)
+      .json({ error: "payoutEmail must be a valid email address" });
+  }
+  const token = `c_${crypto.randomBytes(9).toString("base64url")}`;
+  db.prepare(
+    "INSERT INTO creators (token, handle, payout_email) VALUES (?,?,?)",
+  ).run(token, handle, payoutEmail);
+  logEvent(null, null, "creator_minted", { handle, token });
+  res.json({
+    ok: true,
+    handle,
+    token,
+    shareUrl: `${CREATOR_MINT_ORIGIN}/?ref=${token}`,
+    docs: {
+      forAgents: "/creators/AGENTS.md",
+      leaderboard: "/api/creators/leaderboard",
+      terms: "/terms",
+    },
+    next: "share the link. commission accrues automatically on every verified sale; payouts go to the payout email after the 30-day refund window once £10 has accrued.",
+  });
+});
+
+/** Public leaderboard — handles and aggregate numbers only; never emails,
+ * never tokens. Void rows (self-referrals) do not count. */
+app.get("/api/creators/leaderboard", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const rows = db
+    .prepare(
+      `SELECT c.handle, COUNT(*) AS sales, SUM(m.amount_minor) AS commission_minor, MIN(m.created_at) AS earning_since
+       FROM commissions m JOIN creators c ON c.token = m.creator_token
+       WHERE m.status != 'void' AND c.revoked_at IS NULL
+       GROUP BY c.token
+       ORDER BY commission_minor DESC, sales DESC
+       LIMIT 20`,
+    )
+    .all();
+  res.json({
+    ok: true,
+    program: {
+      commission: "30% of what the buyer actually pays",
+      payout_threshold_minor: 1000,
+      refund_window_days: 30,
+      payout_method: "PayPal",
+      terms: "/terms",
+    },
+    leaderboard: rows.map((r, i) => ({ rank: i + 1, ...r })),
+  });
+});
 
 app.get("/api/trail/:token", (req, res) => {
   const t = getTrail(req.params.token);

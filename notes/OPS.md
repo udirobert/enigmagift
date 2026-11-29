@@ -129,21 +129,30 @@ Stripe validation evidence and historical incidents are in
 ### Founding Creators (affiliate commissions)
 
 - Creator tokens (`c_…`) are share links (`/?ref=c_…`), not gifts: they only
-  attribute a purchase. Minting is owner-only via the CLI — there is
-  deliberately no HTTP mint route:
+  attribute a purchase. **Public self-serve mint** is open at
+  `POST /api/creators` (rate-limited 3/IP/hour) — anyone, or their agent, can
+  claim a link; instructions for agents are served at `/creators/AGENTS.md`,
+  the public page with the live leaderboard is `/creators`. Owner-side
+  operations stay CLI-only on the Fly machine:
 
   ```bash
-  fly -a enigmagift-api ssh console -C "node /app/scripts/mint-creator.mjs mint <handle> <payout-email>"
+  fly -a enigmagift-api ssh console -C "node /app/scripts/mint-creator.mjs mint <handle> <payout-email> [note]"
   # list tokens + accrued totals: mint-creator.mjs list
   # revoke a link:                    mint-creator.mjs revoke <token>
   ```
+
+  (The machine auto-stops when idle; `fly machine start` first if SSH reports
+  no started VMs.)
 
 - A verified payment (webhook or server-verified `mark-paid`) accrues one
   commission row per (creator, gift): 30% of what the buyer actually paid.
   Self-referrals are recorded as `void`, never paid. Replays are idempotent via
   the `commissions_once` index.
 - Payouts are manual: `ops-report.mjs` lists commissions by status and the
-  "payable now" tally (accrued > 30 days). Pay by PayPal, record it:
+  "payable now" tally (accrued > 30 days). **Review before paying**: confirm
+  the payout email with the creator on first payout (it was self-declared at
+  mint), check the referred gifts look like real distinct buyers, and void
+  anything suspicious. Pay by PayPal, record it:
 
   ```sql
   UPDATE commissions SET status='paid', paid_at=datetime('now') WHERE creator_token=? AND status='accrued' AND created_at <= datetime('now','-30 days');

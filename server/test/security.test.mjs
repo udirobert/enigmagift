@@ -823,6 +823,48 @@ async function main() {
     assert.equal(dbGet('SELECT COUNT(*) c FROM commissions WHERE gift_id=?', bad).c, 0);
   });
 
+  // ---------- founding creators: public mint + leaderboard ----------
+  let mintedToken;
+  await t('POST /api/creators mints a live link; bad input 400s; the mint is rate-limited', async () => {
+    const post = (body) => fetch(`${BASE}/api/creators`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const r = await post({ handle: 'LeaderBoardAce', payoutEmail: 'ace@test.example' });
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.ok(/^c_[A-Za-z0-9_-]{6,}$/.test(j.token), 'token must be a c_ ref');
+    assert.equal(j.handle, 'leaderboardace', 'handles are lowercased');
+    assert.ok(j.shareUrl.includes(j.token), 'share URL carries the token');
+    mintedToken = j.token;
+    // invalid handle and email → 400 (they still consume the per-IP bucket)
+    assert.equal((await post({ handle: 'n', payoutEmail: 'a@b.co' })).status, 400, '1-char handle rejected');
+    assert.equal((await post({ handle: 'fine_handle', payoutEmail: 'not-an-email' })).status, 400, 'bad email rejected');
+    // 3/IP/hour exhausted → 429 even for a valid claim
+    assert.equal((await post({ handle: 'sixth', payoutEmail: 'sixth@test.example' })).status, 429);
+  });
+
+  await t('a publicly minted link attributes a real sale; the leaderboard counts it and leaks nothing', async () => {
+    // one real upload through the public mint's token
+    const fd = new FormData();
+    for (let i = 0; i < 5; i++) fd.append('photos', new Blob([readFileSync(PHOTO)]), `p${i}.jpg`);
+    fd.append('mode', 'digital'); fd.append('tier', 'hide'); fd.append('direction', 'someone'); fd.append('ref', mintedToken);
+    const gid = (await (await fetch(`${BASE}/api/gifts`, { method: 'POST', body: fd })).json()).giftId;
+    assert.equal(dbGet('SELECT referred_by FROM gifts WHERE id=?', gid)?.referred_by, mintedToken);
+    assert.equal(await postWebhook(gid, { amount_total: 999 }), 200);
+    assert.equal(dbGet('SELECT status FROM commissions WHERE gift_id=?', gid)?.status, 'accrued');
+    const board = await (await fetch(`${BASE}/api/creators/leaderboard`)).json();
+    const mine = board.leaderboard.find((row) => row.handle === 'leaderboardace');
+    assert.equal(mine?.sales, 1);
+    assert.equal(mine?.commission_minor, 299, '30% of the hide price');
+    // void (self-referral) rows never rank: testmaker has 2 accrued + 1 void
+    const testmaker = board.leaderboard.find((row) => row.handle === 'testmaker');
+    assert.equal(testmaker?.sales, 2, 'a voided self-referral must not count as a sale');
+    // the public payload must never carry tokens or payout emails
+    const raw = JSON.stringify(board);
+    assert.ok(!raw.includes('c_'), 'creator tokens must not leak');
+    assert.ok(!raw.includes('@test.example'), 'payout emails must not leak');
+  });
+
   // ---------- room-gift recipient links (tabletop pilot) ----------
   const RG = '/api/room-gifts';
   const rgKey = () => crypto.randomBytes(32).toString('hex');

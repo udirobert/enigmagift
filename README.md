@@ -25,6 +25,12 @@ The recipient never pays, signs up, or installs anything.
 Previews and re-sending the same link are free. One payment creates one
 published recipient link; Set credits create additional links.
 
+**Founding Creators** — a self-serve affiliate programme: claim a link at
+[enigmagift.pages.dev/creators](https://enigmagift.pages.dev/creators) and earn
+30% of every sale attributed to it. Agent-readable instructions live at
+`/creators/AGENTS.md`; the API and payout rules are documented in
+[notes/API.md](notes/API.md) and [notes/OPS.md](notes/OPS.md).
+
 ## How it works
 
 1. **Choose the place** — the giver selects or photographs 1–12 images.
