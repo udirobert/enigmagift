@@ -52,6 +52,10 @@ type HybridModel = ReturnType<typeof getGenerativeModel>;
 let modelPromise: Promise<HybridModel> | null = null;
 
 function appCheckDebugToken(): string | null {
+  // Debug tokens are powerful local/judge credentials. They must exist only in
+  // development builds; production uses reCAPTCHA Enterprise and must never
+  // embed the gitignored debug token merely because it is present locally.
+  if (!import.meta.env.DEV) return null;
   const value = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN;
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
