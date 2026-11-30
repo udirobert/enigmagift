@@ -105,6 +105,16 @@ The mailer supports seal delivery, scheduled delivery, and lookup recovery, but
 production customer email is blocked until a domain the operator controls is
 verified in Resend. The shared Resend test sender is not a production solution.
 
+### Consumer privacy/legal boundary
+
+Do not begin a public consumer launch until the hard gates in
+[LAUNCH-READINESS.md](LAUNCH-READINESS.md) are closed. The minimum operational
+requirements are real monitored contact routes, completed processor and
+deletion evidence, a reviewed DPIA, owner recovery, abuse/incident procedures,
+and counsel-reviewed terms. The checkout now records only versioned terms
+acceptance; do not add IP/user-agent capture to that record without a privacy
+review.
+
 ---
 
 ## Payments

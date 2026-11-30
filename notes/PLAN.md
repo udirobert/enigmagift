@@ -44,8 +44,10 @@ The ordinary launch frame replaces the contest overlay:
 
 1. **Trust before traffic.** `[evidence]` No live checkout has completed
    end-to-end, customer email is blocked on an owned sending domain, and the
-   `enigmagift.com` contact addresses are placeholders. These are ordinary
-   launch prerequisites even without a contest.
+   `enigmagift.com` contact addresses are placeholders. Privacy/security/legal
+   gates are tracked in [LAUNCH-READINESS.md](LAUNCH-READINESS.md); no public
+   consumer launch until the hard gates there are done or explicitly accepted
+   by the owner.
 2. **Evidence before scaling.** The first recipient/payment observations still
    matter more than launch theatrics. A public launch surface can amplify a
    broken funnel; it cannot fix one.

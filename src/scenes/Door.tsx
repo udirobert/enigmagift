@@ -413,8 +413,9 @@ export function Door({
                 body: (
                   <>
                     drafts that are never sealed delete themselves after 7 days.
-                    sealed gifts stay until you delete them — one click, gone
-                    for good.{" "}
+                    sealed gifts stay until you delete them — one click closes
+                    live access; backup/provider copies clear on their
+                    lifecycle.{" "}
                     <a href="/privacy" target="_blank" rel="noreferrer">
                       retention
                     </a>

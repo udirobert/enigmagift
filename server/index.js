@@ -890,6 +890,11 @@ app.post("/api/gifts/:id/event", (req, res) => {
   if (!g) return res.status(404).json({ error: "not found" });
   const name =
     typeof req.body?.name === "string" ? req.body.name.slice(0, 64) : "event";
+  // Server-owned legal/payment lifecycle events are evidence, not arbitrary
+  // client telemetry. They may only be written by their authoritative route.
+  if (/^(terms_accepted|checkout_opened|paid|sealed)$/.test(name)) {
+    return res.status(400).json({ error: "reserved event name" });
+  }
   logEvent(g.id, null, name, req.body?.data);
   res.json({ ok: true });
 });
@@ -1253,14 +1258,43 @@ app.post("/api/gifts/:id/intent", (req, res) => {
   if (limitOr429(res, `intent:${req.params.id}`, 30, 60 * 60 * 1000)) return;
   const g = getGift(req.params.id);
   if (!g) return res.status(404).json({ error: "not found" });
+  const startedAt = new Date().toISOString();
+  const rawAcceptance = req.body?.termsAcceptance;
+  const acceptance =
+    rawAcceptance && rawAcceptance.accepted === true
+      ? {
+          termsVersion:
+            typeof rawAcceptance.termsVersion === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(rawAcceptance.termsVersion)
+              ? rawAcceptance.termsVersion
+              : "unknown",
+          privacyVersion:
+            typeof rawAcceptance.privacyVersion === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(rawAcceptance.privacyVersion)
+              ? rawAcceptance.privacyVersion
+              : "unknown",
+          acceptedAt: startedAt,
+        }
+      : null;
   db.prepare("UPDATE gifts SET checkout_intent=? WHERE id=?").run(
     JSON.stringify({
       tier: req.body?.tier ?? g.tier,
-      startedAt: new Date().toISOString(),
+      startedAt,
+      termsAcceptance: acceptance,
     }),
     g.id,
   );
-  logEvent(g.id, null, "checkout_opened", { tier: g.tier });
+  if (acceptance) {
+    logEvent(g.id, null, "terms_accepted", {
+      tier: g.tier,
+      termsVersion: acceptance.termsVersion,
+      privacyVersion: acceptance.privacyVersion,
+    });
+  }
+  logEvent(g.id, null, "checkout_opened", {
+    tier: g.tier,
+    termsAccepted: !!acceptance,
+  });
   res.json({ ok: true });
 });
 

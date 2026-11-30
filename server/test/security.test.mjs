@@ -201,6 +201,53 @@ async function main() {
     assert.equal(g.paid, false);
   });
 
+  await t('checkout intent stores only versioned legal acceptance evidence', async () => {
+    const r = await fetch(`${BASE}/api/gifts/${giftId}/intent`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        tier: 'trail',
+        termsAcceptance: {
+          accepted: true,
+          termsVersion: '2026-11-30',
+          privacyVersion: '2026-11-30',
+        },
+      }),
+    });
+    assert.equal(r.status, 200);
+    const overview = await (await fetch(`${BASE}/api/gifts/${giftId}/overview`)).json();
+    const accepted = overview.events.find((e) => e.name === 'terms_accepted');
+    assert.ok(accepted, 'terms acceptance should be recorded as an event');
+    assert.equal(accepted.data.termsVersion, '2026-11-30');
+    assert.equal(accepted.data.privacyVersion, '2026-11-30');
+    assert.equal(accepted.data.tier, 'trail');
+    assert.equal(Object.hasOwn(accepted.data, 'ip'), false);
+    assert.equal(Object.hasOwn(accepted.data, 'userAgent'), false);
+    const checkout = overview.events.find((e) => e.name === 'checkout_opened');
+    assert.equal(checkout.data.termsAccepted, true);
+  });
+
+  await t('generic client events cannot forge legal/payment lifecycle evidence', async () => {
+    for (const name of ['terms_accepted', 'checkout_opened', 'paid', 'sealed']) {
+      const r = await fetch(`${BASE}/api/gifts/${giftId}/event`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, data: { forged: true } }),
+      });
+      assert.equal(r.status, 400, `${name} must be reserved`);
+    }
+    const malformed = await fetch(`${BASE}/api/gifts/${giftId}/intent`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        tier: 'trail',
+        termsAcceptance: { accepted: true, termsVersion: 'nonempty evil string', privacyVersion: 'x' },
+      }),
+    });
+    assert.equal(malformed.status, 200);
+    const overview = await (await fetch(`${BASE}/api/gifts/${giftId}/overview`)).json();
+    const latest = overview.events.filter((e) => e.name === 'terms_accepted').at(-1);
+    assert.equal(latest.data.termsVersion, 'unknown');
+    assert.equal(latest.data.privacyVersion, 'unknown');
+  });
+
   await t('unpaid seal fails closed with 402 and creates no trail', async () => {
     const r = await fetch(`${BASE}/api/gifts/${giftId}/seal`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',

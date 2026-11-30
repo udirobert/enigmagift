@@ -807,6 +807,29 @@ img {
   line-height: 1.5;
 }
 
+.seal-terms-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 340px;
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--paper-faint);
+  text-align: left;
+  cursor: pointer;
+}
+.seal-terms-consent input {
+  accent-color: var(--gold);
+  margin-top: 0.12rem;
+  flex: none;
+}
+.seal-terms-consent a {
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--gold);
+}
+
 /* seal — manage row under the link (revoke / delete / what's stored) */
 .seal-manage {
   display: flex;

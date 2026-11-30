@@ -163,7 +163,7 @@
       <p class="kicker">enigmagift</p>
       <h1>privacy</h1>
       <p class="updated">
-        last updated: 26 november 2026 · plain-language, no dark patterns
+        last updated: 30 november 2026 · plain-language, no dark patterns
       </p>
 
       <div class="short">
@@ -177,14 +177,16 @@
           </li>
           <li>
             <strong>unsealed drafts delete themselves after 7 days;</strong>
-            sealed gifts stay until you delete them — one click removes the
-            link, photos and world for good.
+            sealed gifts stay until you delete them — one click closes the live
+            link and removes the active-system photos, world and portrait;
+            backup/provider copies may clear later under their retention rules.
           </li>
           <li>
             <strong>payment goes through stripe;</strong> we never see your
-            card. no advertising or analytics trackers. firebase app check uses
-            google's security runtime only to protect the ai creation service
-            from abuse.
+            card. we run no advertising or analytics trackers. google's
+            reCAPTCHA Enterprise security runtime is used only to protect the ai
+            creation service from abuse and may process security cookies or
+            device/browser signals.
           </li>
           <li>
             <strong>the recipient link</strong> opens for anyone who has it —
@@ -233,8 +235,21 @@
             links). card numbers never reach our servers.
           </li>
           <li>
-            we use no cookies. your in-progress gift id lives in your browser’s
-            localStorage/sessionStorage only, on your device.
+            <strong>hosting and security logs</strong> may include IP address,
+            browser/user-agent, timestamps and error details. they are used for
+            security, abuse prevention and debugging, not advertising.
+          </li>
+          <li>
+            <strong>legal-acceptance records</strong>: before checkout we record
+            which terms/privacy version you accepted, with the gift and time. we
+            do not need to store your IP address for that record.
+          </li>
+          <li>
+            we do not set our own analytics, advertising or tracking cookies.
+            your in-progress gift id lives in your browser’s
+            localStorage/sessionStorage only, on your device. google's reCAPTCHA
+            Enterprise security runtime may use its own cookies or device
+            signals strictly as part of abuse prevention during gift creation.
           </li>
         </ul>
       </details>
@@ -322,12 +337,41 @@
             <td>page requests</td>
             <td>hosting the website and proxying /api</td>
           </tr>
+          <tr>
+            <td>Resend (api.resend.com), once enabled</td>
+            <td>recipient/giver email address, gift link, delivery timing</td>
+            <td>
+              transactional gift-delivery email only; no marketing email is sent
+              without separate consent
+            </td>
+          </tr>
         </table>
         <p class="note">
           note for review before launch: whether each AI provider retains or
           trains on uploaded images is governed by <em>their</em> terms — we
           link their policies here once verified, and we will not claim “never
           used for training” unless their terms say so.
+        </p>
+      </details>
+
+      <details>
+        <summary>lawful bases and international transfers</summary>
+        <p>
+          for uk/eu users, the main lawful bases are: performing the contract
+          you ask us to perform (making and delivering the gift), legitimate
+          interests in securing and debugging the service, legal obligations for
+          payment/tax records, and consent only where a feature is truly
+          optional. the checkbox at upload is a contractual confirmation that
+          you may share the photos; it is not our only basis for processing
+          them.
+        </p>
+        <p>
+          the service is hosted on Fly.io in the united states and several ai
+          providers process data internationally. before consumer launch we must
+          complete the processor register and confirm the applicable transfer
+          mechanisms (for example the uk international data transfer
+          agreement/addendum or eu standard contractual clauses) in each
+          provider's data-processing terms.
         </p>
       </details>
 
@@ -375,9 +419,15 @@
           </li>
           <li>
             <strong>sealed gifts</strong> (photos, world, portrait, link) are
-            kept until the buyer deletes the gift or revokes the link — there is
-            currently no automatic expiry for sealed gifts; we’ll email a
-            reminder and add auto-expiry if that changes.
+            kept in active systems until the buyer deletes the gift or revokes
+            the link — there is currently no automatic expiry for sealed gifts;
+            we’ll email a reminder and add auto-expiry if that changes.
+          </li>
+          <li>
+            deletion removes live access and active-system copies first.
+            backups, security logs and processor-side copies may clear later
+            according to their retention lifecycle. copies a recipient has
+            already downloaded, photographed or shared cannot be recalled.
           </li>
           <li>
             payment records are kept as long as tax law requires (Stripe holds
@@ -391,9 +441,10 @@
         <ul>
           <li>
             <strong>delete</strong>: the buyer can delete a gift at any time
-            (removes photos, world, link) and
-            <strong>revoke the recipient link</strong> so it stops opening.
-            deleting the gift is the fastest erasure we can offer.
+            (closing the link and removing active-system photos, world and
+            portrait) and <strong>revoke the recipient link</strong> so it stops
+            opening. deleting the gift is the fastest erasure we can offer;
+            backup/provider copies then clear on their lifecycle.
           </li>
           <li>
             <strong>access / export</strong>: everything we hold about a gift is

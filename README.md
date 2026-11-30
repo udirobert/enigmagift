@@ -117,6 +117,9 @@ live topology, provider state, rollback procedure, and operational boundaries.
 - [notes/RESEARCH.md](notes/RESEARCH.md) — demand and behavioral research log.
 - [notes/LAUNCH-OPPORTUNITIES.md](notes/LAUNCH-OPPORTUNITIES.md) — current
   contests, launch surfaces, seasonal hooks, and marketplace piggybacks.
+- [notes/LAUNCH-READINESS.md](notes/LAUNCH-READINESS.md) — consumer privacy,
+  security, legal-consent, processor, DPIA, abuse, and incident gates before
+  public launch.
 - [notes/BUILDHYBRIDAI.md](notes/BUILDHYBRIDAI.md) — active same-day Firebase
   AI Logic hybrid-inference contest workstream and judge-safe test notes.
 - [notes/KIROWEEN.md](notes/KIROWEEN.md) — conditional Kiroween workstream;
