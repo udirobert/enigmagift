@@ -23,9 +23,31 @@ const REPORT = resolve(ROOT, '.testmuai/verify-report.json');
 const NDJSON_LOG = resolve(ROOT, '.testmuai/verify.ndjson');
 const PORT = Number(process.env.EG_VERIFY_PORT || 4299);
 
+import crypto from 'node:crypto';
+
 const fixtures = JSON.parse(
   readFileSync(resolve(ROOT, 'spec/fixtures.json'), 'utf8'),
 );
+const LOCAL_FIXTURES = resolve(ROOT, '.testmuai/fixtures.local.json');
+const localFixtures = existsSync(LOCAL_FIXTURES)
+  ? JSON.parse(readFileSync(LOCAL_FIXTURES, 'utf8'))
+  : {};
+const injectedToken = (key, envName) => {
+  const value = process.env[envName] || localFixtures[key] || '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(value)) {
+    throw new Error(`${envName} missing or malformed; supply it in the environment or gitignored .testmuai/fixtures.local.json`);
+  }
+  return value;
+};
+/* Live and revoked recipient bearer tokens are capabilities even when their
+   contents are synthetic. They are injected, never committed. Unknown/broken
+   tokens only need to be well-formed and unique for each run. */
+const fixtureTokens = {
+  validGiftToken: injectedToken('validGiftToken', 'EG_TEST_VALID_GIFT_TOKEN'),
+  revokedGiftToken: injectedToken('revokedGiftToken', 'EG_TEST_REVOKED_GIFT_TOKEN'),
+  unknownGiftToken: crypto.randomBytes(32).toString('base64url'),
+  brokenPhotoGiftToken: crypto.randomBytes(32).toString('base64url'),
+};
 const origin = `http://127.0.0.1:${PORT}`;
 const giftUrl = (token) => `${origin}/?photo=1#gift=${token}`;
 
@@ -36,10 +58,10 @@ const variableValues = () => ({
   png_photo: resolve(ROOT, fixtures.pngPhoto),
   webp_photo: resolve(ROOT, fixtures.webpPhoto),
   unsupported_photo: resolve(ROOT, fixtures.unsupportedPhoto),
-  valid_gift_url: giftUrl(fixtures.validGiftToken),
-  revoked_gift_url: giftUrl(fixtures.revokedGiftToken),
-  unknown_gift_url: giftUrl(fixtures.unknownGiftToken),
-  broken_photo_gift_url: giftUrl(fixtures.brokenPhotoGiftToken),
+  valid_gift_url: giftUrl(fixtureTokens.validGiftToken),
+  revoked_gift_url: giftUrl(fixtureTokens.revokedGiftToken),
+  unknown_gift_url: giftUrl(fixtureTokens.unknownGiftToken),
+  broken_photo_gift_url: giftUrl(fixtureTokens.brokenPhotoGiftToken),
   gift_clue: fixtures.gift.clue,
   recipient_name: fixtures.gift.to,
   gift_message: fixtures.gift.message,
@@ -135,7 +157,7 @@ function startServer() {
              gift, while its image is deliberately unavailable. That creates
              the exact state the resilience test needs without mutating the
              production database. */
-          const brokenMeta = `/api/photo-gifts/${fixtures.brokenPhotoGiftToken}`;
+          const brokenMeta = `/api/photo-gifts/${fixtureTokens.brokenPhotoGiftToken}`;
           const brokenImage = `${brokenMeta}/image`;
           if (u.pathname === brokenImage) {
             r.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -143,7 +165,7 @@ function startServer() {
             return;
           }
           const upstreamPath = u.pathname === brokenMeta
-            ? `/api/photo-gifts/${fixtures.validGiftToken}`
+            ? `/api/photo-gifts/${fixtureTokens.validGiftToken}`
             : u.pathname;
           const headers = new Headers(req.headers);
           headers.delete('host'); headers.delete('origin');

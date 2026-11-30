@@ -40,14 +40,27 @@ replay.
 
 ## Fixtures
 
-`fixtures.json` holds recipient tokens for three gifts on the production
-API: a live one, a revoked one, and an unknown token (404s). To reseed,
-create a gift through the creator, record its recipient token, and update
-the token fields; for the revoked fixture, create then close the gift via
-its private controls. The broken-photo fixture is synthetic but explicit:
-the local verification proxy serves metadata from the live seeded gift while
-making its image endpoint return 404, reproducing the damaged-image state
-without mutating production data.
+`fixtures.json` must never contain live recipient bearer tokens. Recipient
+links are capabilities even when their contents are synthetic. The committed
+file names the injection mechanism instead:
+
+- `EG_TEST_VALID_GIFT_TOKEN` — a live non-sensitive seeded recipient token;
+- `EG_TEST_REVOKED_GIFT_TOKEN` — a revoked seeded recipient token;
+- or gitignored `.testmuai/fixtures.local.json` with `validGiftToken` and
+  `revokedGiftToken` keys for local runs.
+
+Unknown and broken-photo tokens are generated fresh for each verification run.
+The broken-photo fixture remains synthetic but explicit: the local verification
+proxy serves metadata from the live seeded gift while making its image endpoint
+return 404, reproducing the damaged-image state without mutating production
+data. `npm run verify:fixture-tokens` blocks 43-character token-shaped values
+in the committed fixture file and runs in CI and before the room gate.
+
+To reseed, create a non-sensitive gift through the creator, record its
+recipient token only in the local file or CI secret, then create and close a
+second non-sensitive gift for the revoked fixture. Do not commit either token.
+Longer term, prefer ephemeral fixtures created and revoked during the run over
+standing production fixtures.
 
 ## Superseded designs
 

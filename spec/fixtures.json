@@ -1,9 +1,6 @@
 {
   "jpegPhoto": "dog-gift-tabletop/public/room.jpg",
   "nonJpegPhoto": "spec/fixtures/not-jpeg.png",
-  "validGiftToken": "EI6vsiVmHpOrUPzEn0aWFLd4FxlS9l4YnnLrDDTjk2c",
-  "revokedGiftToken": "3122SmjCkTpzLUiJ2d7K94mGPEuSlNdazoP05LyhFAo",
-  "unknownGiftToken": "rukzkiLjziJm2WJbZA9eEGttcYqRjYYUZF9nx44l23q8",
   "gift": {
     "to": "Kane",
     "from": "EnigmaGift",
@@ -12,8 +9,13 @@
   },
   "hidingSpotLocation": "the bottom right of the photo",
   "outsideSpotLocation": "the middle left of the photo",
-  "brokenPhotoGiftToken": "dlpd5SBzIZoympnjkIjm8MoTUFZOTYKulkZFy2EEX6w",
   "pngPhoto": "spec/fixtures/not-jpeg.png",
   "webpPhoto": "spec/fixtures/photo.webp",
-  "unsupportedPhoto": "spec/fixtures/unsupported.gif"
+  "unsupportedPhoto": "spec/fixtures/unsupported.gif",
+  "fixtureTokens": {
+    "validGiftTokenEnv": "EG_TEST_VALID_GIFT_TOKEN",
+    "revokedGiftTokenEnv": "EG_TEST_REVOKED_GIFT_TOKEN",
+    "localFixtureFile": ".testmuai/fixtures.local.json",
+    "note": "Live recipient bearer tokens must never be committed. Unknown/broken tokens are generated per verification run."
+  }
 }

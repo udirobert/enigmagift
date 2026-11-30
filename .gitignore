@@ -26,6 +26,7 @@ dog-gift-tabletop/worker-configuration.d.ts
 
 # kane-cli run artifacts (tests + spec are committed; these are machine-local)
 .testmuai/variables/
+.testmuai/fixtures.local.json
 .testmuai/evidence/
 .testmuai/tests/output-*/
 .testmuai/testruns/
