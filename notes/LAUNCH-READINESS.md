@@ -9,24 +9,53 @@ terms checkbox is evidence and expectation-setting only; it does not excuse
 incorrect privacy copy, insecure handling, statutory consumer rights, or
 data-protection obligations.
 
-## Hard gates before inviting consumers
+## Controlled-beta owner decision — 2026-11-30
 
-Do not run a public creator launch, Product Hunt/BetaList launch, paid test, or
-consumer referral push until every item in this section is either **done** or
-has an explicit owner decision recorded here.
+The owner explicitly chose a **small controlled beta** rather than waiting for
+the full launch posture. Beta contact/support/privacy/abuse reports route to
+`thepapajams@gmail.com`. This is sufficient for a tiny pilot if it is monitored
+daily; it is not the long-term domain posture.
 
-| #   | Gate                                                                                                                                                                       | Status / evidence needed                                                                                                                                                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Real contact routes** — monitored support, privacy and abuse addresses on a controlled domain.                                                                           | **Blocked.** `privacy@enigmagift.com`, `hello@enigmagift.com`, and the sending domain are placeholders; `enigmagift.com` does not currently resolve. Do not invent addresses. |
-| 2   | **Legal identity and consumer-law review** — trader identity, governing law, digital-content cancellation/refund language, liability cap, VAT/tax receipt position.        | **Blocked.** `public/terms.html` still carries a counsel-review placeholder. The liability cap and refund language must not be assumed enforceable against consumers.         |
-| 3   | **One live £0 or controlled checkout end-to-end** — webhook, delivery, lookup recovery, refund/contact path, deletion.                                                     | **Open.** Payment links are live, but no complete consumer-path test has been evidenced with real mail delivery.                                                              |
-| 4   | **Processor register completed** — exact data, region, retention, training use, DPA and transfer mechanism for every provider.                                             | **Open.** Register template below. Do not claim “zero retention” or “not used for training” until the exact product/tier terms are checked.                                   |
-| 5   | **Lightweight DPIA completed and reviewed** — especially faces, children, homes, location-revealing images and international transfers.                                    | **Open.** Template below.                                                                                                                                                     |
-| 6   | **Deletion evidence** — verify active-system deletion, draft expiry, backup behaviour and provider-copy limits. Align privacy copy.                                        | **Partly done.** Frontend/privacy copy now avoids “gone for good” metaphysical claims; backend deletion-propagation evidence is still needed.                                 |
-| 7   | **Owner recovery/control** — a buyer who loses browser storage can recover management of a paid gift; destructive control is not merely possession of an easily leaked id. | **Open.** Email lookup exists in code, but production email is blocked and the management-authority model needs review before scale.                                          |
-| 8   | **Abuse/takedown runbook** — recipient/person-in-photo report, intimate imagery, harassment/stalking, mistaken upload.                                                     | **Open.** Template below.                                                                                                                                                     |
-| 9   | **Incident-response minimum** — disable/contain, rotate keys, assess personal-data breach, notify, preserve evidence.                                                      | **Open.** Template below.                                                                                                                                                     |
-| 10  | **No committed bearer fixtures/secrets** — fixture-token guard and gitleaks remain green.                                                                                  | **Done for the known fixture issue:** live fixture token revoked; fixture tokens are now injected locally/through env; `scripts/check-fixture-tokens.mjs` is wired into CI.   |
+Beta constraints accepted with that decision:
+
+- invite only a small controlled cohort; no paid acquisition, broad creator
+  blast, Product Hunt/BetaList push, or marketplace scaling yet;
+- checkout requires the implemented terms acceptance;
+- email backup is hidden unless `RESEND_API_KEY` is actually configured in
+  production, because collecting addresses for a delivery feature that cannot
+  send would be misleading;
+- buyers are told in the checkout UI to copy the recipient link and keep the
+  gift-controls page;
+- failed purchases, lost links, deletion requests, abuse reports and refunds
+  are handled manually through the Gmail contact during beta;
+- no sensitive-photo use cases are promoted; the terms prohibit documents,
+  intimate imagery, harassment and unauthorised child photos;
+- after the first handful of real gifts, review errors, refunds, recipient
+  completion and support burden before widening distribution.
+
+This decision does **not** make the items below disappear. They become scale
+gates: fix them before broader public promotion, meaningful traffic, or any
+use case likely to attract children, sensitive images or large volumes.
+
+## Hard gates before scaling beyond the controlled beta
+
+Do not run a broad public creator launch, Product Hunt/BetaList launch, paid
+acquisition, or scaled referral push until every item in this section is either
+**done** or has an explicit owner decision recorded here. The 2026-11-30 owner
+decision above covers only a small controlled beta.
+
+| #   | Gate                                                                                                                                                                       | Status / evidence needed                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Real contact routes** — monitored support, privacy and abuse addresses.                                                                                                  | **Beta-ready.** Public pages use `thepapajams@gmail.com`. Controlled-domain addresses remain a scale gate.                                                                                               |
+| 2   | **Legal identity and consumer-law review** — trader identity, governing law, digital-content cancellation/refund language, liability cap, VAT/tax receipt position.        | **Owner accepted beta risk.** Placeholder text was removed and England & Wales/Gmail contact are live, but counsel review remains a scale gate.                                                          |
+| 3   | **One controlled checkout end-to-end** — webhook, gift link, recipient access, manual support/refund path, deletion.                                                       | **Open.** Payment links are live. Email delivery is not part of beta proof unless Resend is genuinely configured.                                                                                        |
+| 4   | **Processor register completed** — exact data, region, retention, training use, DPA and transfer mechanism for every provider.                                             | **Open.** Register template below. Do not claim “zero retention” or “not used for training” until the exact product/tier terms are checked.                                                              |
+| 5   | **Lightweight DPIA completed and reviewed** — especially faces, children, homes, location-revealing images and international transfers.                                    | **Open.** Template below.                                                                                                                                                                                |
+| 6   | **Deletion evidence** — verify active-system deletion, draft expiry, backup behaviour and provider-copy limits. Align privacy copy.                                        | **Partly done.** Frontend/privacy copy now avoids “gone for good” metaphysical claims; backend deletion-propagation evidence is still needed.                                                            |
+| 7   | **Owner recovery/control** — a buyer who loses browser storage can recover management of a paid gift; destructive control is not merely possession of an easily leaked id. | **Beta mitigation only.** Email input is hidden while production email is unconfigured; buyers are told to copy links/keep controls and manual support uses Gmail. Proper recovery remains a scale gate. |
+| 8   | **Abuse/takedown runbook** — recipient/person-in-photo report, intimate imagery, harassment/stalking, mistaken upload.                                                     | **Open.** Template below.                                                                                                                                                                                |
+| 9   | **Incident-response minimum** — disable/contain, rotate keys, assess personal-data breach, notify, preserve evidence.                                                      | **Open.** Template below.                                                                                                                                                                                |
+| 10  | **No committed bearer fixtures/secrets** — fixture-token guard and gitleaks remain green.                                                                                  | **Done for the known fixture issue:** live fixture token revoked; fixture tokens are now injected locally/through env; `scripts/check-fixture-tokens.mjs` is wired into CI.                              |
 
 ## Consent and acceptance model
 
@@ -49,7 +78,7 @@ permission to send newsletters or launch marketing.
 
 ## Processor register template
 
-Complete this table before launch. “Unknown” is a launch blocker, not a detail.
+Complete this table before scaling beyond the controlled beta. “Unknown” is a scale blocker, not a detail; for beta it is a consciously accepted limitation.
 
 | Provider                          | Exact product/tier                 | Data received                                   | Region             | Retention                                         | Used for training?                                      | DPA/terms link | Transfer mechanism | Reviewed by/date |
 | --------------------------------- | ---------------------------------- | ----------------------------------------------- | ------------------ | ------------------------------------------------- | ------------------------------------------------------- | -------------- | ------------------ | ---------------- |

@@ -140,6 +140,14 @@ async function main() {
     await assert.rejects(() => normalizeImageFile(fixture));
   });
 
+  await t('health reports customer email disabled without RESEND_API_KEY', async () => {
+    const r = await fetch(`${BASE}/api/health`);
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.ok, true);
+    assert.equal(j.emailEnabled, false);
+  });
+
   // --- create a gift ---
   let giftId;
   await t('POST /api/gifts creates a draft (5 photos)', async () => {

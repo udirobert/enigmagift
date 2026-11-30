@@ -479,7 +479,9 @@ function trailPayload(t, gift) {
 
 // ---------- routes ----------
 
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
+app.get("/api/health", (_req, res) =>
+  res.json({ ok: true, emailEnabled: !!process.env.RESEND_API_KEY }),
+);
 
 // Tabletop/photo-gift pilots are experimental and increase the public API
 // surface. They are mounted only by explicit operator opt-in; the canonical
@@ -1265,12 +1267,16 @@ app.post("/api/gifts/:id/intent", (req, res) => {
       ? {
           termsVersion:
             typeof rawAcceptance.termsVersion === "string" &&
-            /^\d{4}-\d{2}-\d{2}$/.test(rawAcceptance.termsVersion)
+            /^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+)?$/i.test(
+              rawAcceptance.termsVersion,
+            )
               ? rawAcceptance.termsVersion
               : "unknown",
           privacyVersion:
             typeof rawAcceptance.privacyVersion === "string" &&
-            /^\d{4}-\d{2}-\d{2}$/.test(rawAcceptance.privacyVersion)
+            /^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+)?$/i.test(
+              rawAcceptance.privacyVersion,
+            )
               ? rawAcceptance.privacyVersion
               : "unknown",
           acceptedAt: startedAt,

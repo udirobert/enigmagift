@@ -344,17 +344,19 @@ What survives as ordinary launch hygiene:
 
 - **First checkout.** Exercise the technical path with a 100%-off promotion
   code on a live Payment Link (£0 received), not a self-purchase: checkout,
-  webhook, entitlement, delivery email, recipient access, and gift recovery.
-  This proves plumbing; it does not prove commercial payment or refund handling.
+  webhook, entitlement, recipient access, manual support recovery, and deletion.
+  Email delivery is excluded until Resend genuinely sends customer mail.
 - **Stripe.** Live account `acct_1Gl9hELt1uz9HoCm`; payment links live since
   2026-11-21. Keep one product's revenue per account so reporting stays clean.
-- **Customer delivery.** Do not scale promotion until a genuine paid order,
-  delivery email, recipient access, and gift recovery have run end-to-end, and
-  the owner knows the refund/cancellation path before it is needed.
+- **Customer delivery.** Controlled beta may proceed manually through
+  `thepapajams@gmail.com`, but do not scale promotion until a genuine paid
+  order, delivery email, recipient access, and gift recovery have run
+  end-to-end, and the owner knows the refund/cancellation path before it is
+  needed.
 - **Packaging.** The £4.99–£19 ladder may be too low to support acquisition; a
-  premium/default keepsake tier should be decided before public promotion. The
-  `enigmagift.com` mailboxes are placeholders and the domain does not resolve; a
-  premium price needs a real domain and a working support address.
+  premium/default keepsake tier should be decided before scaled promotion.
+  Beta support/privacy/abuse contact is `thepapajams@gmail.com`; a premium
+  price still needs a controlled domain and dedicated support addresses.
 - **Opportunity launches.** Contests, launch directories, seasonal hooks, and
   marketplaces are evaluated in [LAUNCH-OPPORTUNITIES.md](LAUNCH-OPPORTUNITIES.md).
   None of them relaxes the checkout, email, recovery, legal, or recipient-evidence

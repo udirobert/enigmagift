@@ -43,11 +43,11 @@ in [SHIP-OR-DIE.md](SHIP-OR-DIE.md).
 The ordinary launch frame replaces the contest overlay:
 
 1. **Trust before traffic.** `[evidence]` No live checkout has completed
-   end-to-end, customer email is blocked on an owned sending domain, and the
-   `enigmagift.com` contact addresses are placeholders. Privacy/security/legal
-   gates are tracked in [LAUNCH-READINESS.md](LAUNCH-READINESS.md); no public
-   consumer launch until the hard gates there are done or explicitly accepted
-   by the owner.
+   end-to-end and customer delivery email is not configured. The owner chose a
+   small controlled beta on 2026-11-30 using `thepapajams@gmail.com` as the
+   support/privacy/abuse contact. Beta scope and the remaining scale gates are
+   tracked in [LAUNCH-READINESS.md](LAUNCH-READINESS.md); do not widen into
+   paid acquisition or broad public promotion on the beta posture alone.
 2. **Evidence before scaling.** The first recipient/payment observations still
    matter more than launch theatrics. A public launch surface can amplify a
    broken funnel; it cannot fix one.

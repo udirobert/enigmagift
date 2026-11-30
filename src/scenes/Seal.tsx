@@ -80,6 +80,7 @@ export function Seal({
   const [code, setCode] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [emailEnabled, setEmailEnabled] = useState(false);
   // Phase 1b — where the link should be sent, and when it should open.
   const [email, setEmail] = useState("");
   const [sendDate, setSendDate] = useState("");
@@ -95,6 +96,20 @@ export function Seal({
   const workingRef = useRef(false);
 
   const live = !demo && !!giftId;
+
+  useEffect(() => {
+    if (!live) return;
+    let cancelled = false;
+    fetch("/api/health")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled) setEmailEnabled(!!j?.emailEnabled);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [live]);
 
   // Stripe return: ?paid=1 means the payment link sent them back here
   useEffect(() => {
@@ -534,24 +549,37 @@ export function Seal({
             {STRIPE_LINK ? (
               <>
                 <div className="seal-delivery">
-                  <label className="seal-delivery-label" htmlFor="seal-email">
-                    where should we send the link?
-                  </label>
-                  <input
-                    id="seal-email"
-                    className="seal-delivery-input"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                  <p className="seal-delivery-note">
-                    we send the link there and keep the address only to deliver
-                    this gift — nothing else, deleted with the gift. losing the
-                    tab won’t lose the gift.
-                  </p>
+                  {emailEnabled ? (
+                    <>
+                      <label
+                        className="seal-delivery-label"
+                        htmlFor="seal-email"
+                      >
+                        where should we send the link?
+                      </label>
+                      <input
+                        id="seal-email"
+                        className="seal-delivery-input"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                      <p className="seal-delivery-note">
+                        we send the link there and keep the address only to
+                        deliver this gift — nothing else, deleted with the gift.
+                        losing the tab won’t lose the gift.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="seal-delivery-note">
+                      beta note: email backup is still being configured, so copy
+                      the link and keep the gift-controls page when it appears.
+                      if anything breaks, email thepapajams@gmail.com.
+                    </p>
+                  )}
                   <label className="seal-delivery-label" htmlFor="seal-date">
                     should it open on a particular day?{" "}
                     <span className="seal-optional">optional</span>
