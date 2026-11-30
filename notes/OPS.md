@@ -1,6 +1,6 @@
 # EnigmaGift — operations runbook
 
-**Status:** canonical operational reference · **Last verified live:** 2026-11-26
+**Status:** canonical operational reference · **Last verified live:** 2026-11-30
 
 **Scope:** how to run, deploy, verify, back up, and troubleshoot the live system.
 
@@ -13,16 +13,16 @@ truth, not a chronological release diary.
 
 ## Current topology
 
-| Piece               | Production location                                                          | Notes                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Frontend            | Cloudflare Pages, `https://enigmagift.pages.dev`                             | Static Vite build plus Pages Function proxy for `/api/*`. Deploy with `npm run deploy:pages`.                    |
-| Backend             | Fly.io, `https://enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad` | Node/Express/SQLite. Persistent `/data` volume holds the database and uploads.                                   |
-| Experimental pilots | Cloudflare Worker `https://enigmagift-room.trustfall.workers.dev`            | Tabletop/photo-gift pilot. Enabled only because `ENABLE_EXPERIMENTAL_ROUTES=true`.                               |
-| Vision              | SandBase → Cloudflare Workers AI → Groq → Google Gemini                      | Cloudflare uses Mistral first, then Qwen. `VISION_PROVIDERS` can restrict the chain for incidents or benchmarks. |
-| World generation    | fal.ai queued TRELLIS.2                                                      | Scoped `FAL_KEY`; production path validated.                                                                     |
-| Portrait            | Recraft                                                                      | Optional. Currently not configured in production.                                                                |
-| Email               | Resend                                                                       | Code exists. Currently not configured for customer email because no owned sending domain is verified.            |
-| Payments            | Stripe Payment Links + signed webhook                                        | Webhook is the source of truth for `paid`.                                                                       |
+| Piece               | Production location                                                                                | Notes                                                                                                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend            | Cloudflare Pages, `https://enigmagift.pages.dev`                                                   | Static Vite build plus Pages Function proxy for `/api/*`. Deploy with `npm run deploy:pages`.                                                                                                                                    |
+| Backend             | Fly.io, `https://enigmagift-api.fly.dev`, app `enigmagift-api`, region `iad`                       | Node/Express/SQLite. Persistent `/data` volume holds the database and uploads.                                                                                                                                                   |
+| Experimental pilots | Cloudflare Worker `https://enigmagift-room.trustfall.workers.dev`                                  | Tabletop/photo-gift pilot. Enabled only because `ENABLE_EXPERIMENTAL_ROUTES=true`.                                                                                                                                               |
+| Vision              | Firebase AI Logic browser first read, then SandBase → Cloudflare Workers AI → Groq → Google Gemini | Firebase hybrid inference covers up to the first three photos when available; valid structured reads are reused instead of repeated. Cloudflare uses Mistral first, then Qwen. `VISION_PROVIDERS` can restrict the legacy chain. |
+| World generation    | fal.ai queued TRELLIS.2                                                                            | Scoped `FAL_KEY`; production path validated.                                                                                                                                                                                     |
+| Portrait            | Recraft                                                                                            | Optional. Currently not configured in production.                                                                                                                                                                                |
+| Email               | Resend                                                                                             | Code exists. Currently not configured for customer email because no owned sending domain is verified.                                                                                                                            |
+| Payments            | Stripe Payment Links + signed webhook                                                              | Webhook is the source of truth for `paid`.                                                                                                                                                                                       |
 
 Netlify remains only as a legacy mirror; Cloudflare Pages is canonical.
 

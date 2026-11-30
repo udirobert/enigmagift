@@ -111,15 +111,44 @@ coverage. Pre-existing server vision remains as a fallback and for cross-image
 synthesis. AI coding assistance is used and must be disclosed. The repository
 history and diff must not be presented as an all-new contest-day product.
 
+## Verified production evidence — 2026-11-30
+
+Production deployment is live:
+
+- Fly API image `deployment-01M8PA2FQ3QKPXMDZD660TZGZ3` deployed successfully.
+- Pages deployment `https://7a0e9c69.enigmagift.pages.dev` promoted to
+  `https://enigmagift.pages.dev`.
+- `/api/health` returns OK through both the API origin and Pages proxy.
+- The deployed hybrid chunk contains the public Firebase web key but **not**
+  the local App Check debug token.
+- GitHub CI passed for commit `608df324402dee4d0025ca9f0109fb34200c281f`.
+
+Controlled production browser proof, using the repository's public
+`dog-gift-tabletop/public/room.jpg` test photo:
+
+1. Chrome loaded `https://enigmagift.pages.dev` and selected one photo.
+2. The "PRIVATE FIRST READ" panel completed through **cloud fallback** with:
+   “A fluffy golden dog rests peacefully on the wooden floor near a dark
+   dining table.”
+3. Browser resource timing showed App Check token exchange followed by a
+   `firebasevertexai.googleapis.com … gemini-3.5-flash-lite:generateContent`
+   request.
+4. The real `POST /api/gifts` succeeded through the Pages proxy; no offline
+   demo fallback occurred.
+5. The created gift reached `ready`; the browser showed three generated clues.
+6. The production API response for that controlled gift carried
+   `inferenceSource: "in_cloud"` and
+   `readOrigin: "firebase_ai_logic_hybrid"` on the photo observation.
+
+This proves the complete browser → Firebase/App Check → multipart create →
+server validation → pipeline reuse path in production for the cloud fallback.
+It does **not** yet prove on-device Gemini Nano because the available Chrome
+is 157 while current stable Chrome is 158 and the local multimodal model was
+not available. That limitation must remain in the submission.
+
 ## Still required before submission
 
-- Verify a real browser run end-to-end and capture evidence.
-- Decide whether the repo can be public; inspect/sanitize history first.
-- Choose/openly apply a licence if required by the contest or repo visibility.
-- Deploy the updated Pages build only after the trust/copy consequences of the
-  new Google runtime are reviewed honestly.
-- Record a short demo that shows photo selection, hybrid source, trail build,
-  and server fallback behaviour without private photos or secrets.
+- Record/assemble the short demo without private photos or secrets.
 - Prepare private judge testing instructions containing the debug token.
 - Submit through Devpost before 14:00 PT. Commits after the deadline do not
   count.
