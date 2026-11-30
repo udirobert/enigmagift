@@ -926,3 +926,36 @@ plaintext code, now stored hashed):
 - `68e0fb7c-…` → trail `kvEkSWjhRWlr6xHc` → code `2JNVZP` (Rosa's Cafe, Portsmouth)
 - older unsealed drafts, including the former Rockingham House test draft,
   were purged as stale before the 2026-11-25 hardening backup/deploy
+
+## Controlled consumer beta hardening — 2026-11-30
+
+Backend v38 (`deployment-01M8PFAR5S0RBM0QYNJPNJFG04`, previous v37
+`deployment-01M8PA2FQ3QKPXMDZD660TZGZ3` held as rollback anchor) deploys the
+terms-acceptance evidence endpoint behavior, reserved legal/payment lifecycle
+event names, health `emailEnabled`, and honest production mailer failure when
+no Resend key is configured. Pages deployment
+`https://a3309f6b.enigmagift.pages.dev` ships the pre-payment terms checkbox,
+owner-provided beta contact `thepapajams@gmail.com`, corrected privacy/deletion
+copy, and checkout/find-page copy that does not present unavailable email
+backup as working.
+
+Production verification after deploy:
+
+- `GET https://enigmagift-api.fly.dev/api/health` →
+  `{"ok":true,"emailEnabled":false}`.
+- Pages proxy `/api/health` returned the same shape.
+- Live `/privacy` and `/terms` contain `thepapajams@gmail.com` and the
+  2026-11-30 update marker.
+- Live `/find` contains the beta email-recovery fallback to manual support.
+- The live production bundle `index-r9meOihE.js` contains the terms checkbox,
+  beta email note, Gmail support contact, legal version `2026-11-30-beta1`,
+  and the canonical live Stripe Payment Links.
+- Local verification before deploy: frontend smoke/unit tests passed, Pages
+  build verifier passed, API docs verifier passed at 41 routes, server
+  security suite 70/70, and `git diff --check` was clean.
+
+No real customer checkout was performed as part of this deployment. The beta
+posture is documented in [LAUNCH-READINESS.md](LAUNCH-READINESS.md): small
+controlled cohort only; broad promotion, paid acquisition and marketplace
+scaling remain gated on checkout/recovery evidence, processor/DPIA work, and
+stronger owner-recovery controls.
