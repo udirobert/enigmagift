@@ -1,6 +1,6 @@
 # Next steps — make it a gift before it's a world
 
-**Status:** current decision plan · **Last reviewed:** 2026-11-26
+**Status:** current decision plan · **Last reviewed:** 2026-11-30
 
 Written 2026-11-24, from a code-and-docs review of the shipped trail-first
 product. This plan runs **alongside** [the world-first roadmap](DIGITAL-HUNT.md),
@@ -29,6 +29,46 @@ Two consequences for sequencing:
    theatre problem below — but it multiplies cost and failure modes before the
    current funnel has proved anyone completes it.
 
+### Contest overlay closed — ordinary launch frame
+
+`[concluded]` Ship or Die is closed as an active workstream. Rules acceptance
+was 2026-11-30 11:11:47 UTC and the contest entry was created 2026-11-30
+08:45 UTC, after the first commit (2026-11-17 14:16 UTC) and the live payment
+links (2026-11-21). Browser history confirms the dashboard was first opened
+2026-11-30. EnigmaGift is therefore not entering on the record. Do not install
+the contest tracker, connect TrustMRR for a contest window, rewrite the privacy
+notice for that tracker, or promote under the contest. The archived analysis is
+in [SHIP-OR-DIE.md](SHIP-OR-DIE.md).
+
+The ordinary launch frame replaces the contest overlay:
+
+1. **Trust before traffic.** `[evidence]` No live checkout has completed
+   end-to-end, customer email is blocked on an owned sending domain, and the
+   `enigmagift.com` contact addresses are placeholders. These are ordinary
+   launch prerequisites even without a contest.
+2. **Evidence before scaling.** The first recipient/payment observations still
+   matter more than launch theatrics. A public launch surface can amplify a
+   broken funnel; it cannot fix one.
+3. **Distribution is seasonal, not contest-shaped.** `[assumption]` The useful
+   December wedge is "a last-minute digital gift that still feels personal".
+   [LAUNCH-OPPORTUNITIES.md](LAUNCH-OPPORTUNITIES.md) tracks the legitimate
+   contests, launch surfaces, seasonal hooks, and marketplaces that can reuse
+   the same launch assets.
+4. **Premium packaging is now an ordinary unit-economics decision.** The
+   £4.99–£19 ladder may make creator/paid acquisition hard to sustain, but a
+   £29–£79 package is no longer a contest prerequisite. Decide it from value,
+   cost, support burden, and observed conversion — not from a prize leaderboard.
+
+This does not repeal the evidence gates. It means the first recipient/payment
+observations must happen immediately, while launch opportunities are chosen
+only when they reuse the same trust, demo, and distribution assets.
+
+**Active contest overlay (2026-11-30):** BuildHybridAI is same-day and uses a
+real product improvement — browser hybrid photo first-reads with server
+validation and legacy fallback. Kiroween is conditional on genuine Kiro use; no
+fabricated `/.kiro` evidence. Both remain subordinate to the trust pass and
+seasonal launch.
+
 ### Decision rules for the next quarter
 
 - **No new surface** (studio, pilot, scene) until a stranger has completed the
@@ -42,10 +82,11 @@ Two consequences for sequencing:
 - **Never add a step to the giver's path to pay for a step elsewhere.** The
   giver already carries photo selection, review and payment for £4.99.[^effort]
 
-[^effort]: `[evidence]` Before the Phase 3 floor work, `Door.tsx` blocked under
-5 photos and `Editor.tsx` required keep/cut/edit of every clue plus a
-world-source choice. Those specific costs are reduced now; the rule remains
-that new recipient-side magic must not be paid for with new giver-side labour.
+[^effort]:
+    `[evidence]` Before the Phase 3 floor work, `Door.tsx` blocked under
+    5 photos and `Editor.tsx` required keep/cut/edit of every clue plus a
+    world-source choice. Those specific costs are reduced now; the rule remains
+    that new recipient-side magic must not be paid for with new giver-side labour.
 
 ---
 
@@ -57,8 +98,8 @@ that can invalidate the rest.**
 Write one run card and run it. `[evidence]` The equivalent already exists for
 the room pilot (`CANONICAL-GIFT.md`, "Run card") — it has never been used.
 
-- **Recipients: 5.** Their own phone, own time, one instruction: *"Someone sent
-  you this. Open it as you normally would."* No coaching, no watching over the
+- **Recipients: 5.** Their own phone, own time, one instruction: _"Someone sent
+  you this. Open it as you normally would."_ No coaching, no watching over the
   shoulder, screen recording on.
 - **Record, per person:** time to first tap; whether they read the photo crops
   or skipped to the buttons; what they said out loud when a clue was right or
@@ -163,7 +204,7 @@ misses and it advances in 1.6s (l.204). Round 3 auto-advances on a 5.6s timer
 - **Progressive payout:** correct look releases one line of the giver's letter
   or one photograph; the third releases the world and the portrait. The reveal
   becomes an accumulation, not a page.
-- **Honest misses:** on a miss, show *their pick* against *the actual crop*,
+- **Honest misses:** on a miss, show _their pick_ against _the actual crop_,
   labelled, then let them look again. Share the truth — that's the mechanic the
   portfolio's best work uses ("guess first, then reveal"). `[evidence]`
   `RESEARCH.md §5`.
@@ -250,6 +291,7 @@ they had never seen the output of. The current floor is one photo.
 > artefact, price test after 25 paid gifts.
 >
 > **Money questions resolved 2026-11-25:**
+>
 > 1. The Set now means three hunts total: the purchase gift plus a 2-credit
 >    pack, matching the till copy. Existing already-minted packs were not
 >    retroactively reduced.
@@ -275,7 +317,7 @@ all — no email capture (Phase 1 fixes that), no repeat-purchase surface, and
   attributed and eligible for the £1-off already implemented server-side.
 - **A printable artefact.** `[evidence]` `RESEARCH.md §5` records the posterly
   pattern (HTML → print-ready PDF); `RESEARCH.md §1` says the market band is
-  £25 and that buyers pay for *keepsake objects*. Ship **print-at-home PDF**
+  £25 and that buyers pay for _keepsake objects_. Ship **print-at-home PDF**
   (letter + photographs + a still of the world) as a free inclusion at £4.99 and
   a paid extra later. It raises perceived value at near-zero marginal cost, and
   it's the honest bridge to a physical product.
@@ -283,8 +325,13 @@ all — no email capture (Phase 1 fixes that), no repeat-purchase surface, and
   the thing, the recipient hits a permanently locked keepsake. Add a
   giver-set fallback ("if I don't hide it, open it on <date>") and a nudge email.
   The most expensive tier must not have the worst failure mode.
-- **Price test, later:** one variable at a time, after 25 paid gifts. Do not
-  touch prices in the same window as the Phase 1–3 changes.
+- **Price test, later:** one variable at a time, after 25 paid gifts, for the
+  ordinary product experiment. Do not touch prices in the same window as the
+  Phase 1–3 changes. Ship or Die no longer supersedes this timing. A premium
+  keepsake/default package may still be worth deciding before broad promotion
+  because the current ladder leaves little room for creator commission,
+  support, refunds, and acquisition — but that is now an ordinary packaging and
+  unit-economics decision, not a contest prerequisite.
 
 ---
 
@@ -292,17 +339,17 @@ all — no email capture (Phase 1 fixes that), no repeat-purchase surface, and
 
 Start the world-first hunt (`DIGITAL-HUNT.md`) only when **all** of these hold:
 
-| Gate | Threshold | Why |
-|---|---|---|
-| Paid gifts | ≥ 25 across ≥ 3 weeks | puts a floor under conversion claims |
-| Recipient completion | ≥ 60% reach the reveal | the hunt is finishable uncoached |
-| Recipient engagement | median ≥ 2 rounds read (not clicked) | the search is being experienced |
-| Note-back or reply | ≥ 25% | someone felt something |
-| Delivered without support | ≥ 95% via email path | the funnel is boring |
-| Cost per fulfilled gift | ≤ 25% of price, measured | model meets invoice |
+| Gate                      | Threshold                            | Why                                  |
+| ------------------------- | ------------------------------------ | ------------------------------------ |
+| Paid gifts                | ≥ 25 across ≥ 3 weeks                | puts a floor under conversion claims |
+| Recipient completion      | ≥ 60% reach the reveal               | the hunt is finishable uncoached     |
+| Recipient engagement      | median ≥ 2 rounds read (not clicked) | the search is being experienced      |
+| Note-back or reply        | ≥ 25%                                | someone felt something               |
+| Delivered without support | ≥ 95% via email path                 | the funnel is boring                 |
+| Cost per fulfilled gift   | ≤ 25% of price, measured             | model meets invoice                  |
 
 **If the gates fail, the honest read is that the trail is a letter with a game
-around it.** Then build *that* — better letter, printed artefact, memory archive
+around it.** Then build _that_ — better letter, printed artefact, memory archive
 — and leave the 3D world as a keepsake flourish, not the product. That is a
 legitimate outcome and a cheaper business; write it down before the data arrives
 so it can't be rationalised away afterwards.
@@ -316,15 +363,15 @@ greeting card.
 
 ## Sequence at a glance
 
-| Phase | Ships | Effort | Blocks | Can slip |
-|---|---|---|---|---|
-| 0 · Observe | notes, 5 events | 3–5d | everything | no |
-| 1a · Giver's words | letter is real | 1–2d | delivery email copy | no |
-| 1b · Email + lookup + schedule | delivery, recovery | 3–4d | monetisation, measurement | no |
-| 2 · Payout + honest misses | the trail earns the gift | 4–6d | world-first gate | yes, if 0 says rounds are dead |
-| 3 · One photo, agent decides, Back | conversion | 3–5d | volume | yes |
-| 4 · Set decision, PDF, referral, Hide fallback | margin + repeat | 2–4d | — | yes |
-| 5 · World-first | the next product | — | gates above | — |
+| Phase                                          | Ships                    | Effort | Blocks                    | Can slip                       |
+| ---------------------------------------------- | ------------------------ | ------ | ------------------------- | ------------------------------ |
+| 0 · Observe                                    | notes, 5 events          | 3–5d   | everything                | no                             |
+| 1a · Giver's words                             | letter is real           | 1–2d   | delivery email copy       | no                             |
+| 1b · Email + lookup + schedule                 | delivery, recovery       | 3–4d   | monetisation, measurement | no                             |
+| 2 · Payout + honest misses                     | the trail earns the gift | 4–6d   | world-first gate          | yes, if 0 says rounds are dead |
+| 3 · One photo, agent decides, Back             | conversion               | 3–5d   | volume                    | yes                            |
+| 4 · Set decision, PDF, referral, Hide fallback | margin + repeat          | 2–4d   | —                         | yes                            |
+| 5 · World-first                                | the next product         | —      | gates above               | —                              |
 
 Total to a defensible position: **~3 weeks of work, 5 observed recipients, 25
 paid gifts.** Not more code than that.
@@ -363,5 +410,5 @@ paid gifts.** Not more code than that.
 It doesn't redesign anything, doesn't add a scene, doesn't touch the 3D world
 and doesn't argue about taste. Every phase ends in a number from `events`, a
 line in a recipient's transcript, or an email in someone's inbox. The strongest
-sentence in the existing docs is *"these are proposed observations, not
-results"* — the job now is to stop proposing.
+sentence in the existing docs is _"these are proposed observations, not
+results"_ — the job now is to stop proposing.

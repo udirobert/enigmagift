@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { prefersReducedMotion } from "../lib/motion";
 import {
   WorldBackdrop,
   type WorldBackdropHandle,
-} from '../components/WorldBackdrop';
-import { getPack, unstashPack, type Tier } from '../lib/api';
-import { TrustRow } from '../components/TrustRow';
-import type { Direction } from '../App';
+} from "../components/WorldBackdrop";
+import { getPack, unstashPack, type Tier } from "../lib/api";
+import { TrustRow } from "../components/TrustRow";
+import type { Direction } from "../App";
+import type { HybridPhotoRead } from "../lib/hybridVision";
 
 const isFileDrag = (e: DragEvent) =>
-  !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+  !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
 
 interface DoorProps {
-  onPhotos: (files: File[]) => void;
+  onPhotos: (files: File[], hybridReads?: HybridPhotoRead[]) => void;
   onWatch: () => void;
   direction: Direction;
   onDirection: (d: Direction) => void;
@@ -21,21 +22,21 @@ interface DoorProps {
   tier: Tier;
   onTier: (t: Tier) => void;
   /** land on the dock (after the story's "make one") rather than the cold-open */
-  initialSection?: 'hero' | 'start';
+  initialSection?: "hero" | "start";
 }
 
 const TIER_HINT: Record<Tier, { someone: string; me: string }> = {
   trail: {
-    someone: 'One digital gift · send a link · no physical hiding',
-    me: 'One digital keepsake · no physical hiding',
+    someone: "One digital gift · send a link · no physical hiding",
+    me: "One digital keepsake · no physical hiding",
   },
   hide: {
-    someone: 'you hide something real at the place, with the code inside',
-    me: 'hide something for future-you at the place — the code opens the keepsake',
+    someone: "you hide something real at the place, with the code inside",
+    me: "hide something for future-you at the place — the code opens the keepsake",
   },
   set: {
-    someone: 'three hunts from one purchase — for different people',
-    me: 'three hunts from one purchase — one for each future occasion',
+    someone: "three hunts from one purchase — for different people",
+    me: "three hunts from one purchase — one for each future occasion",
   },
 };
 
@@ -53,7 +54,7 @@ export function Door({
   onDirection,
   tier,
   onTier,
-  initialSection = 'hero',
+  initialSection = "hero",
 }: DoorProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLElement>(null);
@@ -63,16 +64,22 @@ export function Door({
   const [tableDrag, setTableDrag] = useState(false);
   const [hintPos, setHintPos] = useState<{ x: number; y: number } | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [fileNotice, setFileNotice] = useState('');
+  const [fileNotice, setFileNotice] = useState("");
   const [starting, setStarting] = useState(false);
   const startTimer = useRef<number | null>(null);
   const previewUrls = useRef<string[]>([]);
   const startingRef = useRef(false);
-  const [phase, setPhase] = useState<'photo' | 'world'>('photo');
+  const [phase, setPhase] = useState<"photo" | "world">("photo");
   const [dockPulse, setDockPulse] = useState(false);
   // an active Set pack (from a previous £19 purchase) — this hunt comes out of it
   const [packCredits, setPackCredits] = useState<number | null>(null);
   const [consent, setConsent] = useState(false);
+  const [hybridReads, setHybridReads] = useState<HybridPhotoRead[]>([]);
+  const [hybridState, setHybridState] = useState<
+    "idle" | "reading" | "ready" | "partial" | "error"
+  >("idle");
+  const [hybridNote, setHybridNote] = useState("");
+  const hybridReadsRef = useRef<HybridPhotoRead[]>([]);
   const count = selectedFiles.length;
 
   useEffect(
@@ -94,10 +101,10 @@ export function Door({
   const handleFiles = useCallback((files: FileList | null) => {
     if (!files?.length || startingRef.current) return;
     const images = Array.from(files).filter(
-      (f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name),
+      (f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name),
     );
     if (!images.length) {
-      setFileNotice('Choose image files to add to your trail.');
+      setFileNotice("Choose image files to add to your trail.");
       return;
     }
     setSelectedFiles((previous) => {
@@ -115,8 +122,83 @@ export function Door({
       }
       return unique.slice(0, 12);
     });
-    setFileNotice('Up to 12 photos per trail.');
+    setFileNotice("Up to 12 photos per trail.");
   }, []);
+
+  // #BuildHybridAI: a private first read starts as soon as photos are chosen.
+  // Chrome uses the on-device multimodal model when available and Firebase AI
+  // Logic falls back to cloud inference otherwise. The read is advisory and
+  // never blocks the trail; completed reads are handed to the creation call.
+  useEffect(() => {
+    let cancelled = false;
+    hybridReadsRef.current = [];
+    setHybridReads([]);
+    setHybridNote("");
+    if (!selectedFiles.length) {
+      setHybridState("idle");
+      return;
+    }
+    const files = selectedFiles.slice(0, 3);
+    setHybridState("reading");
+    setHybridNote(
+      `reading ${Math.min(files.length, 3)} photo${files.length === 1 ? "" : "s"} privately when possible…`,
+    );
+    void (async () => {
+      let failures = 0;
+      try {
+        const { analyzePhotoHybrid } = await import("../lib/hybridVision");
+        for (let i = 0; i < files.length; i += 1) {
+          if (cancelled) return;
+          try {
+            const read = await analyzePhotoHybrid(files[i], i);
+            if (cancelled) return;
+            hybridReadsRef.current = [...hybridReadsRef.current, read];
+            setHybridReads(hybridReadsRef.current);
+            const where =
+              read.source === "on_device" ? "on this device" : "cloud fallback";
+            setHybridNote(`photo ${i + 1}/${files.length} read · ${where}`);
+          } catch (error) {
+            console.warn(
+              "[hybrid-read] photo analysis failed",
+              error instanceof Error
+                ? {
+                    name: error.name,
+                    message: error.message,
+                    code: (error as { code?: string }).code,
+                    customErrorData: JSON.stringify(
+                      (error as { customErrorData?: unknown })
+                        .customErrorData || null,
+                    ),
+                  }
+                : error,
+            );
+            failures += 1;
+            break;
+          }
+        }
+      } catch (error) {
+        console.warn("[hybrid-read] module initialization failed", error);
+        failures = files.length;
+      }
+      if (cancelled) return;
+      const reads = hybridReadsRef.current;
+      if (reads.length) {
+        const onDevice = reads.filter((r) => r.source === "on_device").length;
+        setHybridState(failures ? "partial" : "ready");
+        setHybridNote(
+          `${reads.length} first-read${reads.length === 1 ? "" : "s"} ready · ${onDevice} on-device · ${reads.length - onDevice} cloud fallback`,
+        );
+      } else {
+        setHybridState("error");
+        setHybridNote(
+          "private first read is unavailable here — the normal server read still works",
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedFiles]);
 
   const startTrail = () => {
     // Phase 3 — one photo is enough: the trail degrades honestly (fewer
@@ -130,7 +212,7 @@ export function Door({
       .map((f) => URL.createObjectURL(f));
     backdropRef.current?.scatter(previewUrls.current);
     startTimer.current = window.setTimeout(
-      () => onPhotos(selectedFiles),
+      () => onPhotos(selectedFiles, hybridReadsRef.current),
       prefersReducedMotion() ? 250 : 900,
     );
   };
@@ -145,7 +227,7 @@ export function Door({
     const onOver = (e: DragEvent) => {
       if (!isFileDrag(e)) return;
       e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
       setHintPos({ x: e.clientX, y: e.clientY });
     };
     const onLeave = (e: DragEvent) => {
@@ -163,27 +245,27 @@ export function Door({
       setHintPos(null);
       handleFiles(e.dataTransfer?.files ?? null);
     };
-    window.addEventListener('dragenter', onEnter);
-    window.addEventListener('dragover', onOver);
-    window.addEventListener('dragleave', onLeave);
-    window.addEventListener('drop', onDrop);
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("drop", onDrop);
     return () => {
-      window.removeEventListener('dragenter', onEnter);
-      window.removeEventListener('dragover', onOver);
-      window.removeEventListener('dragleave', onLeave);
-      window.removeEventListener('drop', onDrop);
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("drop", onDrop);
     };
   }, [handleFiles]);
 
   /* returning from the story — the dock is where they go */
   useEffect(() => {
-    if (initialSection !== 'start') return;
+    if (initialSection !== "start") return;
     setDockPulse(true);
     const t = window.setTimeout(() => setDockPulse(false), 2600);
     const raf = requestAnimationFrame(() => {
       dockRef.current?.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'end',
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "end",
       });
     });
     return () => {
@@ -195,17 +277,17 @@ export function Door({
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (prefersReducedMotion()) {
-        gsap.set('.door-anim', { opacity: 1, y: 0 });
+        gsap.set(".door-anim", { opacity: 1, y: 0 });
         return;
       }
-      gsap.from('.door-anim', {
+      gsap.from(".door-anim", {
         opacity: 0,
         y: 18,
         duration: 1,
-        ease: 'power3.out',
+        ease: "power3.out",
         stagger: 0.14,
         delay: 0.2,
-        clearProps: 'all',
+        clearProps: "all",
       });
     }, rootRef);
     return () => ctx.revert();
@@ -237,19 +319,19 @@ export function Door({
         {/* the words — bottom-left, over the world */}
         <div className="door-copy">
           <p className="kicker door-anim">
-            {direction === 'me'
-              ? 'a place worth remembering.'
-              : 'a place you share. a gift to discover.'}
+            {direction === "me"
+              ? "a place worth remembering."
+              : "a place you share. a gift to discover."}
           </p>
           <h1 className="wordmark door-anim">enigmagift</h1>
           <p className="lede door-anim">
-            {tier === 'hide'
-              ? direction === 'me'
-                ? 'Turn a place that matters into a trail for future-you. Hide a note there; its code opens your digital keepsake.'
-                : 'Turn a place you share into a trail of clues. Hide a note there; its code opens their digital keepsake.'
-              : direction === 'me'
-                ? 'Turn photographs of a place that matters into a short trail of clues and a digital keepsake. Nothing to hide or collect.'
-                : 'Turn photographs of a place you share into a short trail of clues and a digital keepsake. Send a link — nothing to hide or collect.'}
+            {tier === "hide"
+              ? direction === "me"
+                ? "Turn a place that matters into a trail for future-you. Hide a note there; its code opens your digital keepsake."
+                : "Turn a place you share into a trail of clues. Hide a note there; its code opens their digital keepsake."
+              : direction === "me"
+                ? "Turn photographs of a place that matters into a short trail of clues and a digital keepsake. Nothing to hide or collect."
+                : "Turn photographs of a place you share into a short trail of clues and a digital keepsake. Send a link — nothing to hide or collect."}
           </p>
           <div className="hero-actions door-anim">
             <button className="btn btn-primary" onClick={onWatch}>
@@ -261,11 +343,11 @@ export function Door({
         {/* the move — a glass dock on the world */}
         <div
           ref={dockRef}
-          className={`door-dock door-anim${dockPulse ? ' is-pulse' : ''}`}
+          className={`door-dock door-anim${dockPulse ? " is-pulse" : ""}`}
         >
           <button
             type="button"
-            className={`dock-drop${tableDrag ? ' is-dragging' : ''}`}
+            className={`dock-drop${tableDrag ? " is-dragging" : ""}`}
             disabled={starting}
             onClick={openPicker}
           >
@@ -275,27 +357,29 @@ export function Door({
             <span className="dock-label">
               {count > 0
                 ? `Add photos (${count}/12 selected)`
-                : 'Choose photos of the place'}
+                : "Choose photos of the place"}
             </span>
             <span className="dock-sub">
               Choose 1–12 photos. One is enough — more make the trail richer.
             </span>
             <span className="dock-shots">
-              standing in the place? the five shots that read best: the door,
-              a sign or name, where you sat, the view, one small detail.
+              standing in the place? the five shots that read best: the door, a
+              sign or name, where you sat, the view, one small detail.
             </span>
           </button>
           <div className="dock-promise">
             <TrustRow
               icon="🔒"
               more={{
-                label: 'how we handle location metadata',
+                label: "how we handle location metadata",
                 body: (
                   <>
                     your browser re-encodes each photo before upload, and our
-                    server strips EXIF/GPS metadata again before storing.
-                    what’s left is just the picture.{' '}
-                    <a href="/privacy" target="_blank" rel="noreferrer">details</a>
+                    server strips EXIF/GPS metadata again before storing. what’s
+                    left is just the picture.{" "}
+                    <a href="/privacy" target="_blank" rel="noreferrer">
+                      details
+                    </a>
                   </>
                 ),
               }}
@@ -305,13 +389,17 @@ export function Door({
             <TrustRow
               icon="🤖"
               more={{
-                label: 'who sees your photos',
+                label: "who sees your photos",
                 body: (
                   <>
-                    our ai providers (listed on the privacy page) read the
-                    photos only to build your gift — never sold, never used
-                    for ads, never shown to anyone else.{' '}
-                    <a href="/privacy" target="_blank" rel="noreferrer">the list</a>
+                    chrome may read the first details on this device; when it
+                    cannot, firebase ai logic uses a cloud fallback and our
+                    server providers handle the rest. photos are used only to
+                    build your gift — never sold, never used for ads, never
+                    shown to anyone else.{" "}
+                    <a href="/privacy" target="_blank" rel="noreferrer">
+                      the list
+                    </a>
                   </>
                 ),
               }}
@@ -321,13 +409,15 @@ export function Door({
             <TrustRow
               icon="🗑"
               more={{
-                label: 'how long we keep things',
+                label: "how long we keep things",
                 body: (
                   <>
-                    drafts that are never sealed delete themselves after 7
-                    days. sealed gifts stay until you delete them — one
-                    click, gone for good.{' '}
-                    <a href="/privacy" target="_blank" rel="noreferrer">retention</a>
+                    drafts that are never sealed delete themselves after 7 days.
+                    sealed gifts stay until you delete them — one click, gone
+                    for good.{" "}
+                    <a href="/privacy" target="_blank" rel="noreferrer">
+                      retention
+                    </a>
                   </>
                 ),
               }}
@@ -343,8 +433,10 @@ export function Door({
               onChange={(e) => setConsent(e.target.checked)}
             />
             <span>
-              i can share these photos — everyone in them knows ·{' '}
-              <a href="/privacy" target="_blank" rel="noreferrer">privacy</a>
+              i can share these photos — everyone in them knows ·{" "}
+              <a href="/privacy" target="_blank" rel="noreferrer">
+                privacy
+              </a>
             </span>
           </label>
           <input
@@ -355,24 +447,41 @@ export function Door({
             hidden
             onChange={(e) => {
               handleFiles(e.target.files);
-              e.target.value = '';
+              e.target.value = "";
             }}
           />
           {count > 0 && (
             <p className="dock-files">
-              {count} photo{count === 1 ? '' : 's'} selected ·{' '}
+              {count} photo{count === 1 ? "" : "s"} selected ·{" "}
               <button
                 type="button"
                 className="link"
                 disabled={starting}
                 onClick={() => {
                   setSelectedFiles([]);
-                  setFileNotice('');
+                  setFileNotice("");
                 }}
               >
                 Clear selection
               </button>
             </p>
+          )}
+          {count > 0 && hybridState !== "idle" && (
+            <div className={`hybrid-read is-${hybridState}`} aria-live="polite">
+              <span className="hybrid-read-kicker">private first read</span>
+              {hybridReads[0] && hybridState !== "reading" ? (
+                <span className="hybrid-read-summary">
+                  “{hybridReads[0].summary}”
+                  <em>
+                    {hybridReads[0].source === "on_device"
+                      ? " · read on this device"
+                      : " · cloud fallback"}
+                  </em>
+                </span>
+              ) : (
+                <span className="hybrid-read-summary">{hybridNote}</span>
+              )}
+            </div>
           )}
           <div
             className="seg dock-seg"
@@ -380,23 +489,23 @@ export function Door({
             aria-label="who is this gift for"
           >
             <button
-              className={direction === 'someone' ? 'is-active' : ''}
-              aria-pressed={direction === 'someone'}
+              className={direction === "someone" ? "is-active" : ""}
+              aria-pressed={direction === "someone"}
               disabled={starting}
               onClick={(e) => {
                 e.stopPropagation();
-                onDirection('someone');
+                onDirection("someone");
               }}
             >
               for someone
             </button>
             <button
-              className={direction === 'me' ? 'is-active' : ''}
-              aria-pressed={direction === 'me'}
+              className={direction === "me" ? "is-active" : ""}
+              aria-pressed={direction === "me"}
               disabled={starting}
               onClick={(e) => {
                 e.stopPropagation();
-                onDirection('me');
+                onDirection("me");
               }}
             >
               for me
@@ -411,47 +520,53 @@ export function Door({
                 the Seal, where the buyer has felt the trail and is choosing
                 an ending. "Other ways" stays here for discovery. */}
             <button
-              className={tier === 'trail' ? 'is-active' : ''}
-              aria-pressed={tier === 'trail'}
+              className={tier === "trail" ? "is-active" : ""}
+              aria-pressed={tier === "trail"}
               disabled={starting}
               onClick={(e) => {
                 e.stopPropagation();
-                onTier('trail');
+                onTier("trail");
               }}
             >
               the trail · £4.99
             </button>
             <button
-              aria-expanded={tier !== 'trail'}
+              aria-expanded={tier !== "trail"}
               disabled={starting}
               onClick={(e) => {
                 e.stopPropagation();
-                onTier(tier === 'trail' ? 'hide' : 'trail');
+                onTier(tier === "trail" ? "hide" : "trail");
               }}
             >
-              {tier === 'trail' ? 'other ways to give →' : '← back to the trail'}
+              {tier === "trail"
+                ? "other ways to give →"
+                : "← back to the trail"}
             </button>
           </div>
-          {tier !== 'trail' && (
-            <div className="seg dock-seg dock-tier" role="group" aria-label="other ways to give">
+          {tier !== "trail" && (
+            <div
+              className="seg dock-seg dock-tier"
+              role="group"
+              aria-label="other ways to give"
+            >
               <button
-                className={tier === 'hide' ? 'is-active' : ''}
-                aria-pressed={tier === 'hide'}
+                className={tier === "hide" ? "is-active" : ""}
+                aria-pressed={tier === "hide"}
                 disabled={starting}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onTier('hide');
+                  onTier("hide");
                 }}
               >
                 the hide · £9.99
               </button>
               <button
-                className={tier === 'set' ? 'is-active' : ''}
-                aria-pressed={tier === 'set'}
+                className={tier === "set" ? "is-active" : ""}
+                aria-pressed={tier === "set"}
                 disabled={starting}
                 onClick={(e) => {
                   e.stopPropagation();
-                  onTier('set');
+                  onTier("set");
                 }}
               >
                 the set · £19
@@ -461,18 +576,18 @@ export function Door({
           <p className="dock-tier-hint">{TIER_HINT[tier][direction]}</p>
           {packCredits != null && packCredits > 0 && (
             <p className="dock-pack-note">
-              set pack active — {packCredits} hunt{packCredits === 1 ? '' : 's'}{' '}
+              set pack active — {packCredits} hunt{packCredits === 1 ? "" : "s"}{" "}
               left; this one comes out of the pack
             </p>
           )}
           <p className="dock-status" role="status" aria-live="polite">
             {starting
-              ? 'Opening your trail…'
+              ? "Opening your trail…"
               : count < 1
-                ? 'Choose at least one photo of the place to continue.'
+                ? "Choose at least one photo of the place to continue."
                 : !consent
-                  ? 'Your photos are ready. Confirm you can share them to continue.'
-                  : 'Your photos are ready. Build your trail when you are ready.'}
+                  ? "Your photos are ready. Confirm you can share them to continue."
+                  : "Your photos are ready. Build your trail when you are ready."}
           </p>
           {fileNotice && <p className="dock-status">{fileNotice}</p>}
           <button
@@ -481,21 +596,21 @@ export function Door({
             onClick={startTrail}
             disabled={starting || count < 1 || !consent}
           >
-            {starting ? 'Opening…' : 'Build my trail'}
+            {starting ? "Opening…" : "Build my trail"}
           </button>
         </div>
 
         {/* the promise, live — tracks the backdrop's photo ⇄ world loop */}
         <div className="door-caption mono" aria-live="polite">
-          {phase === 'world' ? (
+          {phase === "world" ? (
             <span className="is-on">
               one photograph <span className="door-caption-arrow">→</span> a
               world of it
             </span>
           ) : (
             <span>
-              one photograph <span className="door-caption-arrow dim">→</span>{' '}
-              a world of it
+              one photograph <span className="door-caption-arrow dim">→</span> a
+              world of it
             </span>
           )}
         </div>

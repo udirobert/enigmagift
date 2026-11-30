@@ -21,6 +21,7 @@
   "dependencies": {
     "@sparkjsdev/spark": "2.4.0",
     "@types/three": "^0.187.0",
+    "firebase": "^13.4.0",
     "gsap": "^3.12.7",
     "lenis": "^1.1.18",
     "qrcode-generator": "^2.0.4",

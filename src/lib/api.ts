@@ -15,15 +15,31 @@ import type {
   Tier,
   Trail,
   WorldStatus,
-} from './types';
+} from "./types";
+import type { HybridPhotoRead } from "./hybridVision";
 
 // Re-export the view types scenes import from here.
-export type { ApiClue, Clue, Gift, GiftDirection, GiftMode, GiftOverview, HideSpot, SealResult, Tier, Trail, TrailRound, ApiObservation, ObsItem, WorldStatus } from './types';
+export type {
+  ApiClue,
+  Clue,
+  Gift,
+  GiftDirection,
+  GiftMode,
+  GiftOverview,
+  HideSpot,
+  SealResult,
+  Tier,
+  Trail,
+  TrailRound,
+  ApiObservation,
+  ObsItem,
+  WorldStatus,
+} from "./types";
 
 // Same-origin by default: in dev Vite proxies /api → the server (see
 // vite.config.ts); in prod the server hosts this build, so relative works.
 // Set VITE_API_URL only if the API is hosted separately from the site.
-const BASE: string = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+const BASE: string = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
 const TIMEOUT_MS = 15_000;
 
@@ -31,7 +47,7 @@ export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
     this.status = status;
   }
 }
@@ -47,15 +63,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: {
         ...(init.body instanceof FormData
           ? {}
-          : { 'Content-Type': 'application/json' }),
+          : { "Content-Type": "application/json" }),
         ...init.headers,
       },
     });
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') {
-      throw new ApiError('the api took too long to answer', 0);
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new ApiError("the api took too long to answer", 0);
     }
-    throw new ApiError('could not reach the api', 0);
+    throw new ApiError("could not reach the api", 0);
   } finally {
     window.clearTimeout(timer);
   }
@@ -81,7 +97,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 /** Cheap liveness probe — decides live mode vs the offline demo read. */
 export async function apiHealthy(): Promise<boolean> {
   try {
-    const r = await request<{ ok: boolean }>('/api/health');
+    const r = await request<{ ok: boolean }>("/api/health");
     return r.ok === true;
   } catch {
     return false;
@@ -108,10 +124,10 @@ async function downscaleForUpload(file: File): Promise<Blob> {
     const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
     const w = Math.max(1, Math.round(bmp.width * scale));
     const h = Math.max(1, Math.round(bmp.height * scale));
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (!ctx) {
       bmp.close();
       return file;
@@ -119,7 +135,7 @@ async function downscaleForUpload(file: File): Promise<Blob> {
     ctx.drawImage(bmp, 0, 0, w, h);
     bmp.close();
     const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob((b) => res(b), 'image/jpeg', 0.85),
+      canvas.toBlob((b) => res(b), "image/jpeg", 0.85),
     );
     return blob ?? file;
   } catch {
@@ -133,6 +149,8 @@ export interface CreateGiftOpts {
   packId?: string | null;
   /** referral — the trail token whose recipient made this gift (server-validated) */
   ref?: string | null;
+  /** optional client-side Firebase AI Logic reads for the first photos */
+  hybridReads?: HybridPhotoRead[];
 }
 
 /** POST /api/gifts — multipart photos[] + direction + mode/tier → {giftId, status:'reading'} */
@@ -142,17 +160,30 @@ export async function createGift(
   opts: CreateGiftOpts = {},
 ): Promise<CreateGiftResult> {
   const form = new FormData();
-  const downscaled = await Promise.all(photos.map((f) => downscaleForUpload(f)));
+  const downscaled = await Promise.all(
+    photos.map((f) => downscaleForUpload(f)),
+  );
   downscaled.forEach((b, i) => {
-    const name = (b instanceof File ? b.name : photos[i].name.replace(/\.[^.]+$/, '')) + '.jpg';
-    form.append('photos', b, name);
+    const name =
+      (b instanceof File ? b.name : photos[i].name.replace(/\.[^.]+$/, "")) +
+      ".jpg";
+    form.append("photos", b, name);
   });
-  form.append('direction', direction);
-  form.append('mode', opts.mode ?? 'digital');
-  if (opts.tier) form.append('tier', opts.tier);
-  if (opts.packId) form.append('packId', opts.packId);
-  if (opts.ref) form.append('ref', opts.ref);
-  return request<CreateGiftResult>('/api/gifts', { method: 'POST', body: form });
+  form.append("direction", direction);
+  form.append("mode", opts.mode ?? "digital");
+  if (opts.tier) form.append("tier", opts.tier);
+  if (opts.packId) form.append("packId", opts.packId);
+  if (opts.ref) form.append("ref", opts.ref);
+  if (opts.hybridReads?.length) {
+    form.append(
+      "hybridReads",
+      JSON.stringify({ version: 1, reads: opts.hybridReads.slice(0, 3) }),
+    );
+  }
+  return request<CreateGiftResult>("/api/gifts", {
+    method: "POST",
+    body: form,
+  });
 }
 
 /** POST /api/packs/:id/gifts — same multipart body, consumes one pack credit */
@@ -163,29 +194,53 @@ export async function createPackGift(
   opts: CreateGiftOpts = {},
 ): Promise<CreateGiftResult> {
   const form = new FormData();
-  const downscaled = await Promise.all(photos.map((f) => downscaleForUpload(f)));
+  const downscaled = await Promise.all(
+    photos.map((f) => downscaleForUpload(f)),
+  );
   downscaled.forEach((b, i) => {
-    const name = (b instanceof File ? b.name : photos[i].name.replace(/\.[^.]+$/, '')) + '.jpg';
-    form.append('photos', b, name);
+    const name =
+      (b instanceof File ? b.name : photos[i].name.replace(/\.[^.]+$/, "")) +
+      ".jpg";
+    form.append("photos", b, name);
   });
-  form.append('direction', direction);
-  form.append('mode', opts.mode ?? 'digital');
-  if (opts.tier) form.append('tier', opts.tier);
-  return request<CreateGiftResult>(`/api/packs/${encodeURIComponent(packId)}/gifts`, {
-    method: 'POST',
-    body: form,
-  });
+  form.append("direction", direction);
+  form.append("mode", opts.mode ?? "digital");
+  if (opts.tier) form.append("tier", opts.tier);
+  if (opts.hybridReads?.length) {
+    form.append(
+      "hybridReads",
+      JSON.stringify({ version: 1, reads: opts.hybridReads.slice(0, 3) }),
+    );
+  }
+  return request<CreateGiftResult>(
+    `/api/packs/${encodeURIComponent(packId)}/gifts`,
+    {
+      method: "POST",
+      body: form,
+    },
+  );
 }
 
 /** GET /api/packs/:id — {creditsLeft, children, ...} */
-export async function getPack(id: string): Promise<{ id: string; creditsLeft: number; purchaseGiftId: string; children: unknown[]; createdAt: string }> {
+export async function getPack(
+  id: string,
+): Promise<{
+  id: string;
+  creditsLeft: number;
+  purchaseGiftId: string;
+  children: unknown[];
+  createdAt: string;
+}> {
   return request(`/api/packs/${encodeURIComponent(id)}`);
 }
 
 /** POST /api/gifts/:id/reclue — {notes} → {ok, gift} re-derived clues/rounds */
-export async function reclueGift(id: string, notes: string): Promise<{ ok: boolean; gift: Gift }> {
+export async function reclueGift(
+  id: string,
+  notes: string,
+): Promise<{ ok: boolean; gift: Gift }> {
   return request(`/api/gifts/${encodeURIComponent(id)}/reclue`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ notes }),
   });
 }
@@ -198,57 +253,75 @@ export async function saveLetter(
   signature: string,
 ): Promise<Gift> {
   return request<Gift>(`/api/gifts/${encodeURIComponent(id)}/letter`, {
-    method: 'PATCH',
+    method: "PATCH",
     body: JSON.stringify({ message, signature }),
   });
 }
 
 /** POST /api/gifts/:id/letter-drafts — {notes?} → {drafts: string[]}
  *  Three openings grounded in what the photos showed. Bounded server-side. */
-export async function letterDrafts(id: string, notes = ''): Promise<{ drafts: string[] }> {
+export async function letterDrafts(
+  id: string,
+  notes = "",
+): Promise<{ drafts: string[] }> {
   return request(`/api/gifts/${encodeURIComponent(id)}/letter-drafts`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ notes }),
   });
 }
 
 /** POST /api/gifts/:id/world-source — {index} pick the photo that becomes the 3D world */
-export async function setWorldSource(id: string, index: number): Promise<{ ok: boolean; worldSource: number; rebuilding: boolean }> {
+export async function setWorldSource(
+  id: string,
+  index: number,
+): Promise<{ ok: boolean; worldSource: number; rebuilding: boolean }> {
   return request(`/api/gifts/${encodeURIComponent(id)}/world-source`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ index }),
   });
 }
 
 /** DELETE /api/gifts/:id — giver deletes a draft or a whole gift + link */
 export async function deleteGift(id: string): Promise<void> {
-  await request(`/api/gifts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  await request(`/api/gifts/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 /* ------------------------------ pack stash ------------------------------ */
 
-const PACK_KEY = 'enigmagift.pack.v1';
+const PACK_KEY = "enigmagift.pack.v1";
 
 export function stashPack(packId: string): void {
-  try { localStorage.setItem(PACK_KEY, packId); } catch { /* private mode */ }
+  try {
+    localStorage.setItem(PACK_KEY, packId);
+  } catch {
+    /* private mode */
+  }
 }
 
 export function unstashPack(): string | null {
-  try { return localStorage.getItem(PACK_KEY); } catch { return null; }
+  try {
+    return localStorage.getItem(PACK_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /* ------------------------------- events ------------------------------ */
 
 export function logGiftEvent(id: string, name: string, data?: unknown): void {
   request(`/api/gifts/${encodeURIComponent(id)}/event`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ name, data: data ?? null }),
   }).catch(() => {});
 }
 
-export function logTrailEvent(token: string, name: string, data?: unknown): void {
+export function logTrailEvent(
+  token: string,
+  name: string,
+  data?: unknown,
+): void {
   request(`/api/trail/${encodeURIComponent(token)}/event`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ name, data: data ?? null }),
   }).catch(() => {});
 }
@@ -270,7 +343,7 @@ export async function updateClues(
   edits: Record<string, string>,
 ): Promise<Gift> {
   return request<Gift>(`/api/gifts/${encodeURIComponent(id)}/clues`, {
-    method: 'PATCH',
+    method: "PATCH",
     body: JSON.stringify({ keepIds, edits }),
   });
 }
@@ -285,7 +358,7 @@ export interface HideBody {
 /** POST /api/gifts/:id/hide — {hideSpotId, hideNote?, hiddenAt?} */
 export async function hideGift(id: string, body: HideBody): Promise<void> {
   await request(`/api/gifts/${encodeURIComponent(id)}/hide`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({
       hideSpotId: body.hideSpotId ?? null,
       hideNote: body.hideNote ?? null,
@@ -297,9 +370,16 @@ export async function hideGift(id: string, body: HideBody): Promise<void> {
 /** POST /api/gifts/:id/seal → {trailToken, trailUrl, unlockCode?, sendAt?}
  * `email` is captured transactionally (Phase 1b): it delivers the link,
  * powers /api/lookup recovery, and is deleted with the gift. */
-export async function sealGift(id: string, opts: { email?: string; sendAt?: string | null; fallbackAt?: string | null } = {}): Promise<SealResult> {
+export async function sealGift(
+  id: string,
+  opts: {
+    email?: string;
+    sendAt?: string | null;
+    fallbackAt?: string | null;
+  } = {},
+): Promise<SealResult> {
   return request<SealResult>(`/api/gifts/${encodeURIComponent(id)}/seal`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({
       email: opts.email ?? undefined,
       sendAt: opts.sendAt ?? undefined,
@@ -322,7 +402,7 @@ export function tokenFromUrl(): string | null {
     // strings, which leak via Referer/history); ?t=<token> still works
     const m = u.pathname.match(/^\/t\/([A-Za-z0-9_-]+)\/?$/);
     if (m) return m[1];
-    return u.searchParams.get('t');
+    return u.searchParams.get("t");
   } catch {
     return null;
   }
@@ -331,16 +411,23 @@ export function tokenFromUrl(): string | null {
 /** POST /api/gifts/:id/mark-paid — called on the Stripe return. The server only
  * sets `paid` when it can verify the session itself; otherwise the signed
  * Stripe webhook is the source of truth. */
-export async function markPaid(id: string, sessionId?: string | null): Promise<{ ok: boolean; paid: boolean; pending?: boolean }> {
+export async function markPaid(
+  id: string,
+  sessionId?: string | null,
+): Promise<{ ok: boolean; paid: boolean; pending?: boolean }> {
   return request(`/api/gifts/${encodeURIComponent(id)}/mark-paid`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ sessionId: sessionId ?? null }),
   });
 }
 
 /** POST /api/gifts/:id/revoke — kill the recipient trail link (buyer-side) */
-export async function revokeTrail(id: string): Promise<{ ok: boolean; revoked: boolean }> {
-  return request(`/api/gifts/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
+export async function revokeTrail(
+  id: string,
+): Promise<{ ok: boolean; revoked: boolean }> {
+  return request(`/api/gifts/${encodeURIComponent(id)}/revoke`, {
+    method: "POST",
+  });
 }
 
 /** PATCH /api/gifts/:id/tier — swap tier pre-seal (Trail → Hide upsell). 409 once sealed */
@@ -350,7 +437,7 @@ export async function updateGiftTier(
   mode: GiftMode,
 ): Promise<{ ok: boolean; tier: string; mode: string }> {
   return request(`/api/gifts/${encodeURIComponent(id)}/tier`, {
-    method: 'PATCH',
+    method: "PATCH",
     body: JSON.stringify({ tier, mode }),
   });
 }
@@ -369,7 +456,7 @@ export async function answerRound(
   choice: number,
 ): Promise<{ correct: boolean; finished: boolean }> {
   return request(`/api/trail/${encodeURIComponent(token)}/answer`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ round, choice }),
   });
 }
@@ -391,7 +478,7 @@ export async function unlockTrail(
   };
 }> {
   return request(`/api/trail/${encodeURIComponent(token)}/unlock`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify({ code }),
   });
 }

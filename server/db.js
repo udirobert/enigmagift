@@ -214,6 +214,8 @@ addColumnIfMissing("trails", "send_at", "TEXT");
 addColumnIfMissing("trails", "fallback_at", "TEXT");
 // referral — the trail token whose recipient's note-back led to this gift
 addColumnIfMissing("gifts", "referred_by", "TEXT");
+// optional Firebase AI Logic first reads supplied with creation
+addColumnIfMissing("gifts", "hybrid_reads", "TEXT");
 // Phase 1b — delivery and recovery: the buyer's email (transactional only,
 // deleted with the gift) and the checkout intent that survives a lost tab.
 addColumnIfMissing("gifts", "buyer_email", "TEXT");

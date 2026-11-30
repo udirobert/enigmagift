@@ -115,6 +115,14 @@ live topology, provider state, rollback procedure, and operational boundaries.
 - [notes/PLAN.md](notes/PLAN.md) — current sequencing, evidence gates, kill
   criteria, and owner decisions.
 - [notes/RESEARCH.md](notes/RESEARCH.md) — demand and behavioral research log.
+- [notes/LAUNCH-OPPORTUNITIES.md](notes/LAUNCH-OPPORTUNITIES.md) — current
+  contests, launch surfaces, seasonal hooks, and marketplace piggybacks.
+- [notes/BUILDHYBRIDAI.md](notes/BUILDHYBRIDAI.md) — active same-day Firebase
+  AI Logic hybrid-inference contest workstream and judge-safe test notes.
+- [notes/KIROWEEN.md](notes/KIROWEEN.md) — conditional Kiroween workstream;
+  genuine Kiro use is the eligibility gate.
+- [notes/SHIP-OR-DIE.md](notes/SHIP-OR-DIE.md) — closed contest archive;
+  EnigmaGift is not entering Ship or Die.
 
 ### Technical contract and operations
 
@@ -152,6 +160,10 @@ live topology, provider state, rollback procedure, and operational boundaries.
 - [notes/CRAFT.md](notes/CRAFT.md) — visual and interaction references.
 
 GitHub: https://github.com/udirobert/enigmagift
+
+## Licence
+
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 Pre-commit hook (`.githooks/pre-commit`) scans staged diffs for secrets and
 formats web files; enable it with `git config core.hooksPath .githooks`.

@@ -95,6 +95,25 @@ console.log('drafts (unsealed) total:', one("SELECT COUNT(*) c FROM gifts WHERE 
   '| in last 7d:', one("SELECT COUNT(*) c FROM gifts WHERE status IN ('reading','ready','error') AND created_at > datetime('now','-7 days')").c,
   ' ← drafts burn vision $ before payment');
 
+console.log('\n-- hybrid first read (Firebase AI Logic) --');
+if (hasCol('gifts', 'hybrid_reads')) {
+  console.log('gifts with supplied hybrid reads:', one('SELECT COUNT(*) c FROM gifts WHERE hybrid_reads IS NOT NULL').c);
+  const useRows = q("SELECT data FROM events WHERE name='hybrid_read_use'");
+  const totals = { supplied: 0, used: 0, legacyVisionUsed: 0, onDevice: 0, cloudFallback: 0 };
+  for (const row of useRows) {
+    try {
+      const d = JSON.parse(row.data || '{}');
+      for (const k of Object.keys(totals)) totals[k] += Number(d[k]) || 0;
+    } catch {}
+  }
+  console.log('pipeline use totals:', totals, '| events:', useRows.length);
+  if (totals.supplied) {
+    console.log('hybrid reuse rate:', `${Math.round((100 * totals.used) / totals.supplied)}%`, '— low values mean validation/photo-index fallback is absorbing client reads');
+  }
+} else {
+  console.log('hybrid_reads column not present (old schema)');
+}
+
 console.log('\n-- trails --');
 console.log('total:', one('SELECT COUNT(*) c FROM trails').c,
   '| unlocked:', one('SELECT COUNT(*) c FROM trails WHERE unlocked=1').c,

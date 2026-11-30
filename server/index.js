@@ -17,6 +17,7 @@ import { buildWorld } from "./world.js";
 import { buildPortrait, portraitMime } from "./portrait.js";
 import { isEmail, sendGiftLink, sendLookup } from "./mailer.js";
 import { normalizeImageFile } from "./image.js";
+import { sanitizeHybridPayload } from "./hybrid.js";
 import { mountRoomGiftRoutes } from "./room-gifts.js";
 import { mountPhotoGiftRoutes } from "./photo-gifts.js";
 
@@ -84,13 +85,14 @@ app.use((req, res, next) => {
     "Content-Security-Policy",
     [
       "default-src 'none'",
-      "script-src 'self'",
+      "script-src 'self' https://www.google.com https://www.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://picsum.photos",
       "media-src 'self' blob:",
-      "connect-src 'self' blob: https://enigmagift-api.fly.dev",
+      "connect-src 'self' blob: https://enigmagift-api.fly.dev https://firebasevertexai.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com",
       "worker-src 'self' blob:",
+      "frame-src https://www.google.com",
       "frame-ancestors 'none'",
       "base-uri 'none'",
       "form-action 'self'",
@@ -552,8 +554,12 @@ function handleGiftCreate(req, res, packIdParam = null) {
         ? req.body.ref
         : null;
     const referredBy = ref && (liveTrail(ref) || liveCreator(ref)) ? ref : null;
+    const hybridReads = sanitizeHybridPayload(
+      req.body?.hybridReads,
+      files.length,
+    );
     db.prepare(
-      "INSERT INTO gifts (id, direction, status, photo_count, mode, tier, pack_id, referred_by, delivery_entitled) VALUES (?,?,?,?,?,?,?,?,?)",
+      "INSERT INTO gifts (id, direction, status, photo_count, mode, tier, pack_id, referred_by, delivery_entitled, hybrid_reads) VALUES (?,?,?,?,?,?,?,?,?,?)",
     ).run(
       req.giftId,
       direction,
@@ -564,13 +570,24 @@ function handleGiftCreate(req, res, packIdParam = null) {
       packId,
       referredBy,
       packId ? 1 : 0,
+      hybridReads ? JSON.stringify(hybridReads) : null,
     );
     logEvent(req.giftId, null, "uploaded", {
       photos: files.length,
       mode,
       tier,
       referred: !!referredBy,
+      hybridReads: hybridReads?.reads.length || 0,
     });
+    if (hybridReads) {
+      logEvent(req.giftId, null, "hybrid_read_received", {
+        reads: hybridReads.reads.length,
+        onDevice: hybridReads.reads.filter((r) => r.source === "on_device")
+          .length,
+        cloudFallback: hybridReads.reads.filter((r) => r.source !== "on_device")
+          .length,
+      });
+    }
     if (referredBy) {
       logEvent(req.giftId, null, "referred", {
         ref: referredBy,

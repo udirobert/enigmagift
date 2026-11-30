@@ -1,40 +1,82 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
-import { apiHealthy, createGift, getGift, getTrail, logGiftEvent, logTrailEvent, stashPack, tokenFromUrl, unstashPack, updateGiftTier } from './lib/api';
-import type { Gift, GiftDirection, GiftMode, HideSpot, Tier, Trail } from './lib/types';
+import { useCallback, useEffect, useRef, useState } from "react";
+import Lenis from "lenis";
+import {
+  apiHealthy,
+  createGift,
+  getGift,
+  getTrail,
+  logGiftEvent,
+  logTrailEvent,
+  stashPack,
+  tokenFromUrl,
+  unstashPack,
+  updateGiftTier,
+} from "./lib/api";
+import type {
+  Gift,
+  GiftDirection,
+  GiftMode,
+  HideSpot,
+  Tier,
+  Trail,
+} from "./lib/types";
+import type { HybridPhotoRead } from "./lib/hybridVision";
 
-import { Door } from './scenes/Door';
-import { WatchIt } from './scenes/WatchIt';
-import { Reading } from './scenes/Reading';
-import { Editor } from './scenes/Editor';
-import { Letter } from './scenes/Letter';
-import { Hide } from './scenes/Hide';
-import { Seal } from './scenes/Seal';
-import { Round } from './scenes/Round';
-import { Reveal } from './scenes/Reveal';
-import { Dash } from './scenes/Dash';
+import { Door } from "./scenes/Door";
+import { WatchIt } from "./scenes/WatchIt";
+import { Reading } from "./scenes/Reading";
+import { Editor } from "./scenes/Editor";
+import { Letter } from "./scenes/Letter";
+import { Hide } from "./scenes/Hide";
+import { Seal } from "./scenes/Seal";
+import { Round } from "./scenes/Round";
+import { Reveal } from "./scenes/Reveal";
+import { Dash } from "./scenes/Dash";
 
 /* Stripe return: checkout opens in a new tab, so the gift context lives in
    localStorage (shared across tabs on this origin) — ?paid=1 resumes at Seal. */
-const GIFT_KEY = 'enigmagift.gift.v1';
+const GIFT_KEY = "enigmagift.gift.v1";
 
-function stashGift(id: string, direction: GiftDirection, mode: GiftMode, tier: Tier | null) {
+function stashGift(
+  id: string,
+  direction: GiftDirection,
+  mode: GiftMode,
+  tier: Tier | null,
+) {
   try {
-    localStorage.setItem(GIFT_KEY, JSON.stringify({ id, direction, mode, tier }));
-  } catch { /* private mode — paid return just won't resume */ }
+    localStorage.setItem(
+      GIFT_KEY,
+      JSON.stringify({ id, direction, mode, tier }),
+    );
+  } catch {
+    /* private mode — paid return just won't resume */
+  }
 }
 
-function unstashGift(): { id: string; direction: GiftDirection; mode: GiftMode; tier: Tier | null } | null {
+function unstashGift(): {
+  id: string;
+  direction: GiftDirection;
+  mode: GiftMode;
+  tier: Tier | null;
+} | null {
   try {
     const raw = localStorage.getItem(GIFT_KEY);
     if (!raw) return null;
-    const p = JSON.parse(raw) as { id?: string; direction?: GiftDirection; mode?: GiftMode; tier?: Tier | null };
+    const p = JSON.parse(raw) as {
+      id?: string;
+      direction?: GiftDirection;
+      mode?: GiftMode;
+      tier?: Tier | null;
+    };
     return p.id
       ? {
           id: p.id,
-          direction: p.direction === 'me' ? 'me' : 'someone',
-          mode: p.mode === 'physical' ? 'physical' : 'digital',
-          tier: p.tier === 'hide' || p.tier === 'set' || p.tier === 'trail' ? p.tier : null,
+          direction: p.direction === "me" ? "me" : "someone",
+          mode: p.mode === "physical" ? "physical" : "digital",
+          tier:
+            p.tier === "hide" || p.tier === "set" || p.tier === "trail"
+              ? p.tier
+              : null,
         }
       : null;
   } catch {
@@ -42,21 +84,19 @@ function unstashGift(): { id: string; direction: GiftDirection; mode: GiftMode; 
   }
 }
 
-
-
 export type SceneId =
-  | 'door'
-  | 'watch'
-  | 'reading'
-  | 'editor'
-  | 'letter'
-  | 'hide'
-  | 'seal'
-  | 'r1'
-  | 'r2'
-  | 'r3'
-  | 'reveal'
-  | 'dash';
+  | "door"
+  | "watch"
+  | "reading"
+  | "editor"
+  | "letter"
+  | "hide"
+  | "seal"
+  | "r1"
+  | "r2"
+  | "r3"
+  | "reveal"
+  | "dash";
 
 export type Direction = GiftDirection;
 
@@ -65,15 +105,19 @@ export default function App() {
   // real gift token and no Stripe paid return is in play.
   const [scene, setScene] = useState<SceneId>(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('g') && !tokenFromUrl()) return 'dash';
-    return !tokenFromUrl() && !params.has('paid') && params.get('miniature') === '1' ? 'reveal' : 'door';
+    if (params.get("g") && !tokenFromUrl()) return "dash";
+    return !tokenFromUrl() &&
+      !params.has("paid") &&
+      params.get("miniature") === "1"
+      ? "reveal"
+      : "door";
   });
   const [photos, setPhotos] = useState<string[]>([]);
   const [demo, setDemo] = useState(false);
-  const [direction, setDirection] = useState<Direction>('someone');
+  const [direction, setDirection] = useState<Direction>("someone");
   // tier/mode — The Trail (digital) is the default; The Hide adds the physical code
-  const [mode, setMode] = useState<GiftMode>('digital');
-  const [tier, setTier] = useState<Tier>('trail');
+  const [mode, setMode] = useState<GiftMode>("digital");
+  const [tier, setTier] = useState<Tier>("trail");
   const [kept, setKept] = useState(3);
 
   // live-api state — all null in demo/offline mode
@@ -93,9 +137,11 @@ export default function App() {
     // returns to the previous scene instead of leaving the site mid-flow.
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set('s', s);
-      window.history.pushState({ scene: s }, '', url);
-    } catch { /* private mode quirks — Back just leaves, as before */ }
+      url.searchParams.set("s", s);
+      window.history.pushState({ scene: s }, "", url);
+    } catch {
+      /* private mode quirks — Back just leaves, as before */
+    }
     setScene(s);
   }, []);
 
@@ -108,8 +154,8 @@ export default function App() {
         setScene(s);
       }
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   // true when the door is opened again from the tour's "make one" — the door
@@ -123,11 +169,11 @@ export default function App() {
     if (refRef.current !== null) return refRef.current;
     try {
       const url = new URL(window.location.href);
-      const r = url.searchParams.get('ref');
+      const r = url.searchParams.get("ref");
       refRef.current = r && /^[A-Za-z0-9_-]{6,64}$/.test(r) ? r : null;
       if (refRef.current) {
-        url.searchParams.delete('ref');
-        window.history.replaceState(null, '', url);
+        url.searchParams.delete("ref");
+        window.history.replaceState(null, "", url);
       }
     } catch {
       refRef.current = null;
@@ -153,19 +199,30 @@ export default function App() {
   useEffect(() => {
     const token = tokenFromUrl();
     if (!token) return;
-    const clean = (value: unknown) => String(value ?? 'unknown').split(token).join('[token]').slice(0, 180);
+    const clean = (value: unknown) =>
+      String(value ?? "unknown")
+        .split(token)
+        .join("[token]")
+        .slice(0, 180);
     const onError = (event: ErrorEvent) => {
-      logTrailEvent(token, 'client_error', { kind: 'error', message: clean(event.message) });
+      logTrailEvent(token, "client_error", {
+        kind: "error",
+        message: clean(event.message),
+      });
     };
     const onRejection = (event: PromiseRejectionEvent) => {
-      const reason = event.reason instanceof Error ? event.reason.message : event.reason;
-      logTrailEvent(token, 'client_error', { kind: 'unhandledrejection', message: clean(reason) });
+      const reason =
+        event.reason instanceof Error ? event.reason.message : event.reason;
+      logTrailEvent(token, "client_error", {
+        kind: "unhandledrejection",
+        message: clean(reason),
+      });
     };
-    window.addEventListener('error', onError);
-    window.addEventListener('unhandledrejection', onRejection);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
     return () => {
-      window.removeEventListener('error', onError);
-      window.removeEventListener('unhandledrejection', onRejection);
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -183,11 +240,11 @@ export default function App() {
         setDemo(false);
         setLive(false);
         setTrail(t);
-        go('r1');
+        go("r1");
       })
       .catch(() => {
         // unknown/expired token — stay on the Door, no crash
-        if (!dead) go('door');
+        if (!dead) go("door");
       });
     return () => {
       dead = true;
@@ -200,15 +257,17 @@ export default function App() {
   useEffect(() => {
     if (tokenFromUrl()) return; // recipient link wins
     const params = new URLSearchParams(window.location.search);
-    const g = params.get('g');
+    const g = params.get("g");
     if (!g || !/^[A-Za-z0-9_-]+$/.test(g)) return;
     try {
       const clean = new URL(window.location.href);
-      clean.search = '';
-      window.history.replaceState(null, '', clean.pathname + clean.hash);
-    } catch { /* private mode */ }
+      clean.search = "";
+      window.history.replaceState(null, "", clean.pathname + clean.hash);
+    } catch {
+      /* private mode */
+    }
     setDashId(g);
-    go('dash');
+    go("dash");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -217,12 +276,14 @@ export default function App() {
   useEffect(() => {
     if (tokenFromUrl()) return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('resume') !== '1') return;
+    if (params.get("resume") !== "1") return;
     try {
       const clean = new URL(window.location.href);
-      clean.search = '';
-      window.history.replaceState(null, '', clean.pathname + clean.hash);
-    } catch { /* private mode */ }
+      clean.search = "";
+      window.history.replaceState(null, "", clean.pathname + clean.hash);
+    } catch {
+      /* private mode */
+    }
     const stashed = unstashGift();
     if (!stashed) return;
     let dead = false;
@@ -230,8 +291,8 @@ export default function App() {
       .then((g) => {
         if (dead || !g) return;
         setDirection(g.direction ?? stashed.direction);
-        setMode(g.mode === 'physical' ? 'physical' : stashed.mode);
-        setTier((g.tier as Tier) || stashed.tier || 'trail');
+        setMode(g.mode === "physical" ? "physical" : stashed.mode);
+        setTier((g.tier as Tier) || stashed.tier || "trail");
         setGiftId(g.id);
         setGift(g);
         setLive(true);
@@ -239,7 +300,13 @@ export default function App() {
         if (g.packId) stashPack(g.packId);
         // sealed/paid gifts resume at the seal (link + manage); a ready
         // draft resumes at the editor; a still-reading one at the reading
-        go(g.status === 'reading' ? 'reading' : g.status === 'ready' ? 'editor' : 'seal');
+        go(
+          g.status === "reading"
+            ? "reading"
+            : g.status === "ready"
+              ? "editor"
+              : "seal",
+        );
       })
       .catch(() => {});
     return () => {
@@ -247,7 +314,6 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   // Stripe return lands in a fresh tab at ?paid=1&sid=… — the gift context was
   // stashed in localStorage when the gift was created. Resume at the Seal,
@@ -257,15 +323,17 @@ export default function App() {
   useEffect(() => {
     if (tokenFromUrl()) return; // recipient link wins
     const params = new URLSearchParams(window.location.search);
-    if (params.get('paid') !== '1') return;
+    if (params.get("paid") !== "1") return;
     try {
-      const sid = params.get('sid');
-      if (sid) sessionStorage.setItem('eg_sid', sid);
-      sessionStorage.setItem('eg_paid', '1');
+      const sid = params.get("sid");
+      if (sid) sessionStorage.setItem("eg_sid", sid);
+      sessionStorage.setItem("eg_paid", "1");
       const clean = new URL(window.location.href);
-      clean.search = '';
-      window.history.replaceState(null, '', clean.pathname + clean.hash);
-    } catch { /* private mode — Seal falls back to reading the URL */ }
+      clean.search = "";
+      window.history.replaceState(null, "", clean.pathname + clean.hash);
+    } catch {
+      /* private mode — Seal falls back to reading the URL */
+    }
     const stashed = unstashGift();
     if (!stashed) return;
     let dead = false;
@@ -273,22 +341,24 @@ export default function App() {
       .then((g) => {
         if (dead || !g) return;
         setDirection(stashed.direction);
-        setMode(g.mode === 'physical' ? 'physical' : stashed.mode);
-        setTier((g.tier as Tier) || stashed.tier || 'trail');
+        setMode(g.mode === "physical" ? "physical" : stashed.mode);
+        setTier((g.tier as Tier) || stashed.tier || "trail");
         setGiftId(stashed.id);
         setGift(g);
         setLive(true);
         setDemo(false);
         if (g.packId) stashPack(g.packId);
-        go('seal');
+        go("seal");
       })
       .catch(() => {});
-    return () => { dead = true; };
+    return () => {
+      dead = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handlePhotos = useCallback(
-    async (files: File[]) => {
+    async (files: File[], hybridReads: HybridPhotoRead[] = []) => {
       const urls = files.map((f) => URL.createObjectURL(f));
       setDemo(false);
       setFromTour(false);
@@ -304,7 +374,11 @@ export default function App() {
         if (await apiHealthy()) {
           // a Set pack's later hunts are individual trail/hide gifts
           const packId = unstashPack();
-          const effectiveTier: Tier = packId ? (mode === 'physical' ? 'hide' : 'trail') : tier;
+          const effectiveTier: Tier = packId
+            ? mode === "physical"
+              ? "hide"
+              : "trail"
+            : tier;
           const created = await createGift(files, direction, {
             mode,
             tier: effectiveTier,
@@ -312,17 +386,18 @@ export default function App() {
             // Phase 4 — the referral loop, finally plugged in: a recipient who
             // arrived via ?ref=<token> and made their own gift is attributed
             ref: readRef(),
+            hybridReads,
           });
           stashGift(created.giftId, direction, mode, effectiveTier);
           setGiftId(created.giftId);
           setLive(true);
-          go('reading');
+          go("reading");
           return;
         }
       } catch {
         /* fall through to the offline demo read */
       }
-      go('reading');
+      go("reading");
     },
     [direction, mode, tier, go],
   );
@@ -332,12 +407,12 @@ export default function App() {
   const handleTier = useCallback(
     (t: Tier) => {
       setTier(t);
-      const m: GiftMode = t === 'hide' ? 'physical' : 'digital';
+      const m: GiftMode = t === "hide" ? "physical" : "digital";
       setMode(m);
       // A hunt spawned from a Set was paid for inside that pack, so the server
       // refuses to turn it into a set purchase — don't offer what it will
       // reject, and don't sync a tier the gift can't own.
-      const upgradable = live && giftId && !(t === 'set' && gift?.packId);
+      const upgradable = live && giftId && !(t === "set" && gift?.packId);
       if (upgradable) {
         void updateGiftTier(giftId, t, m).catch(() => {
           /* local state already moved; server sync is best-effort here */
@@ -349,7 +424,7 @@ export default function App() {
 
   // "watch it work" — the payoff, self-playing, before they upload anything
   const handleWatch = useCallback(() => {
-    go('watch');
+    go("watch");
   }, [go]);
 
   // the tour's "make one" — they've felt it, now they build. Back to the door,
@@ -358,7 +433,7 @@ export default function App() {
     (d: Direction) => {
       setDirection(d);
       setFromTour(true);
-      go('door');
+      go("door");
     },
     [go],
   );
@@ -367,7 +442,7 @@ export default function App() {
   const handleRead = useCallback(
     (g?: Gift) => {
       setGift(g ?? null);
-      go('editor');
+      go("editor");
     },
     [go],
   );
@@ -378,8 +453,8 @@ export default function App() {
     (n: number, spot: HideSpot | null) => {
       setKept(n);
       setHideSpot(spot);
-      if (giftId) logGiftEvent(giftId, 'editor_done', { kept: n, mode });
-      go('letter');
+      if (giftId) logGiftEvent(giftId, "editor_done", { kept: n, mode });
+      go("letter");
     },
     [go, mode, giftId],
   );
@@ -387,13 +462,13 @@ export default function App() {
   // The letter is written and saved — digital gifts go straight to the seal,
   // The Hide takes the physical detour first.
   const handleLetterDone = useCallback(() => {
-    go(mode === 'digital' ? 'seal' : 'hide');
+    go(mode === "digital" ? "seal" : "hide");
   }, [go, mode]);
 
   // Hide done ("i've hidden it" or "later") — on to the seal
   const handleHidden = useCallback(() => {
-    if (giftId) logGiftEvent(giftId, 'hidden', null);
-    go('seal');
+    if (giftId) logGiftEvent(giftId, "hidden", null);
+    go("seal");
   }, [go, giftId]);
 
   // Open the giver’s preview; this does not send the gift.
@@ -412,10 +487,14 @@ export default function App() {
       // pick it up now so the rest of the pack is usable without a reload.
       if (live && giftId) {
         getGift(giftId)
-          .then((g) => { if (g?.packId) stashPack(g.packId); })
-          .catch(() => { /* best-effort — the resume path stashes it later */ });
+          .then((g) => {
+            if (g?.packId) stashPack(g.packId);
+          })
+          .catch(() => {
+            /* best-effort — the resume path stashes it later */
+          });
       }
-      go('r1');
+      go("r1");
     },
     [go, live, giftId],
   );
@@ -428,7 +507,7 @@ export default function App() {
       <div className="grain" aria-hidden />
       <div className="vignette" aria-hidden />
 
-      {scene === 'door' && (
+      {scene === "door" && (
         <Door
           onPhotos={handlePhotos}
           onWatch={handleWatch}
@@ -436,13 +515,13 @@ export default function App() {
           onDirection={setDirection}
           tier={tier}
           onTier={handleTier}
-          initialSection={fromTour ? 'start' : 'hero'}
+          initialSection={fromTour ? "start" : "hero"}
         />
       )}
-      {scene === 'watch' && (
-        <WatchIt onBack={() => go('door')} onBuild={handleBuild} />
+      {scene === "watch" && (
+        <WatchIt onBack={() => go("door")} onBuild={handleBuild} />
       )}
-      {scene === 'reading' && (
+      {scene === "reading" && (
         <Reading
           demo={demo}
           giftId={live ? giftId : null}
@@ -452,7 +531,7 @@ export default function App() {
           onDone={handleRead}
         />
       )}
-      {scene === 'editor' && (
+      {scene === "editor" && (
         <Editor
           demo={demo || !live || !gift}
           gift={live ? gift : null}
@@ -460,7 +539,7 @@ export default function App() {
           onSeal={handleEditorSeal}
         />
       )}
-      {scene === 'letter' && (
+      {scene === "letter" && (
         <Letter
           demo={!live || !giftId}
           gift={live ? gift : null}
@@ -471,7 +550,7 @@ export default function App() {
           onNext={handleLetterDone}
         />
       )}
-      {scene === 'hide' && (
+      {scene === "hide" && (
         <Hide
           demo={demo || !live}
           giftId={live ? giftId : null}
@@ -480,7 +559,7 @@ export default function App() {
           onDone={handleHidden}
         />
       )}
-      {scene === 'seal' && (
+      {scene === "seal" && (
         <Seal
           demo={trailDemo}
           giftId={live ? giftId : null}
@@ -492,30 +571,39 @@ export default function App() {
           onTier={handleTier}
         />
       )}
-      {scene === 'r1' && (
+      {scene === "r1" && (
         <Round
           round={1}
           demo={trailDemo}
           trail={trail}
-          onDone={() => (trail && trail.rounds.length < 2 ? go('reveal') : go('r2'))}
+          onDone={() =>
+            trail && trail.rounds.length < 2 ? go("reveal") : go("r2")
+          }
         />
       )}
-      {scene === 'r2' && (
+      {scene === "r2" && (
         <Round
           round={2}
           demo={trailDemo}
           trail={trail}
-          onDone={() => (trail && trail.rounds.length < 3 ? go('reveal') : go('r3'))}
+          onDone={() =>
+            trail && trail.rounds.length < 3 ? go("reveal") : go("r3")
+          }
         />
       )}
-      {scene === 'r3' && (
-        <Round round={3} demo={trailDemo} trail={trail} onDone={() => go('reveal')} />
+      {scene === "r3" && (
+        <Round
+          round={3}
+          demo={trailDemo}
+          trail={trail}
+          onDone={() => go("reveal")}
+        />
       )}
-      {scene === 'reveal' && (
+      {scene === "reveal" && (
         <Reveal demo={trailDemo} trail={trail} direction={direction} />
       )}
-      {scene === 'dash' && dashId && (
-        <Dash giftId={dashId} onHome={() => go('door')} />
+      {scene === "dash" && dashId && (
+        <Dash giftId={dashId} onHome={() => go("door")} />
       )}
     </>
   );

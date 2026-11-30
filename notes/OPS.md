@@ -306,8 +306,8 @@ operator responsibility.
 These are intentional boundaries, not hidden state:
 
 - No uncoached human recipient research has been run yet.
-- No real-money Stripe checkout has been completed end-to-end from the Stripe
-  dashboard.
+- No live Stripe checkout has been completed end-to-end. Prove the ordinary
+  payment path with a £0 100%-off code on a live Payment Link, not a self-purchase.
 - Resend customer email is not configured because no owned domain is verified.
 - Recraft production portraits are not configured; API units are separate from
   Studio credits.
@@ -315,6 +315,40 @@ These are intentional boundaries, not hidden state:
 - Fly cold starts are accepted for now (`min_machines_running=0`).
 - Legal review is still required before launch, especially privacy terms,
   provider retention claims, contact addresses, and governing law.
+
+### Ship or Die launch boundary (closed)
+
+EnigmaGift is **not entering** the Ship or Die contest. Rules acceptance
+(2026-11-30 11:11:47 UTC) and the entry record (2026-11-30 08:45 UTC) postdate
+the first commit (2026-11-17 14:16 UTC) and the live payment links (2026-11-21),
+so the entry fails the acceptance gate. See [SHIP-OR-DIE.md](SHIP-OR-DIE.md).
+
+The contest-only prerequisites are therefore **void**:
+
+- do **not** install the contest traffic tracker or change the CSP for it;
+- do **not** connect TrustMRR for a contest window;
+- do **not** rewrite the privacy copy for a third-party tracker;
+- do **not** delay payments or hold back launch for a contest period.
+
+What survives as ordinary launch hygiene:
+
+- **First checkout.** Exercise the technical path with a 100%-off promotion
+  code on a live Payment Link (£0 received), not a self-purchase: checkout,
+  webhook, entitlement, delivery email, recipient access, and gift recovery.
+  This proves plumbing; it does not prove commercial payment or refund handling.
+- **Stripe.** Live account `acct_1Gl9hELt1uz9HoCm`; payment links live since
+  2026-11-21. Keep one product's revenue per account so reporting stays clean.
+- **Customer delivery.** Do not scale promotion until a genuine paid order,
+  delivery email, recipient access, and gift recovery have run end-to-end, and
+  the owner knows the refund/cancellation path before it is needed.
+- **Packaging.** The £4.99–£19 ladder may be too low to support acquisition; a
+  premium/default keepsake tier should be decided before public promotion. The
+  `enigmagift.com` mailboxes are placeholders and the domain does not resolve; a
+  premium price needs a real domain and a working support address.
+- **Opportunity launches.** Contests, launch directories, seasonal hooks, and
+  marketplaces are evaluated in [LAUNCH-OPPORTUNITIES.md](LAUNCH-OPPORTUNITIES.md).
+  None of them relaxes the checkout, email, recovery, legal, or recipient-evidence
+  boundaries above; no paid listing or placement without explicit owner approval.
 
 ---
 

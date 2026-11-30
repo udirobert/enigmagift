@@ -146,6 +146,22 @@ async function main() {
     const fd = new FormData();
     for (let i = 0; i < 5; i++) fd.append('photos', new Blob([readFileSync(PHOTO)]), `p${i}.jpg`);
     fd.append('mode', 'digital'); fd.append('tier', 'trail'); fd.append('direction', 'someone');
+    fd.append('hybridReads', JSON.stringify({
+      version: 1,
+      reads: [{
+        photoIndex: 0,
+        source: 'on_device',
+        summary: 'A small brass detail catches the light',
+        placeType: 'interior',
+        observations: [{
+          description: 'small brass detail on the wooden surface',
+          category: 'detail',
+          bbox: [0.1, 0.2, 0.3, 0.4],
+          confidence: 0.8,
+          hideSpotPotential: true,
+        }],
+      }],
+    }));
     const r = await fetch(`${BASE}/api/gifts`, { method: 'POST', body: fd });
     assert.equal(r.status, 201);
     giftId = (await r.json()).giftId;
@@ -157,6 +173,10 @@ async function main() {
   {
     const db = new DatabaseSync(join(tmp, 'test.db'));
     db.prepare("UPDATE gifts SET status='ready', rounds=? WHERE id=?").run(JSON.stringify(ROUNDS), giftId);
+    const hybrid = JSON.parse(db.prepare('SELECT hybrid_reads FROM gifts WHERE id=?').get(giftId).hybrid_reads);
+    assert.equal(hybrid.reads.length, 1);
+    assert.equal(hybrid.reads[0].source, 'on_device');
+    assert.equal(hybrid.reads[0].observations[0].description, 'small brass detail on the wooden surface');
     db.close();
   }
 
