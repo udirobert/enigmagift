@@ -25,17 +25,17 @@ The event allows **one submission per team**.
 
 ## Official rules that mattered
 
-| Rule | Requirement |
-| --- | --- |
-| Build window | Building started **12 November 2026**; no pushes after **26 November 2026, 11:59 PM IST**. |
-| Repo age | “Your repo must be initialized on or after 12 November. We check commit history. An old idea is fine; an old codebase is not.” |
-| Entrants | Anyone 18 or older, solo or teams up to four. |
-| Agent/stack | Any coding agent, framework or stack was allowed. Kane CLI was the only required tool. |
-| Kane account | Entrants had to be signed up on `testmuai.com` and have run Kane CLI. |
-| Public artifacts | Public GitHub repo, public YouTube demo, and at least two different public posts on Hacker News, X, Reddit or LinkedIn. |
-| Judge access | Working credentials for any login or paid service, plus a fallback such as a recorded run or backup deploy for third-party services. |
-| Demo format | Recorded YouTube video, about **3–5 minutes**; live demos were not required. |
-| Submission lock | Submissions could be edited until the deadline, then locked. One submission per team. |
+| Rule             | Requirement                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Build window     | Building started **12 November 2026**; no pushes after **26 November 2026, 11:59 PM IST**.                                           |
+| Repo age         | “Your repo must be initialized on or after 12 November. We check commit history. An old idea is fine; an old codebase is not.”       |
+| Entrants         | Anyone 18 or older, solo or teams up to four.                                                                                        |
+| Agent/stack      | Any coding agent, framework or stack was allowed. Kane CLI was the only required tool.                                               |
+| Kane account     | Entrants had to be signed up on `testmuai.com` and have run Kane CLI.                                                                |
+| Public artifacts | Public GitHub repo, public YouTube demo, and at least two different public posts on Hacker News, X, Reddit or LinkedIn.              |
+| Judge access     | Working credentials for any login or paid service, plus a fallback such as a recorded run or backup deploy for third-party services. |
+| Demo format      | Recorded YouTube video, about **3–5 minutes**; live demos were not required.                                                         |
+| Submission lock  | Submissions could be edited until the deadline, then locked. One submission per team.                                                |
 
 Judging first required three bars:
 
@@ -48,14 +48,14 @@ The scored dimensions were equally weighted: **Ships**, **Verified**,
 
 ## Why EnigmaGift passed the repo-age gate
 
-| Evidence | Detail |
-| --- | --- |
-| First commit | `26049a1` — **2026-11-17** — “EnigmaGift: research log and concept” |
-| First-commit contents | Only `notes/CONCEPT.md` and `notes/RESEARCH.md`; no imported application code |
-| Early product evolution | Later commits on 2026-11-17 reworked the mechanic, added the README, initial UI, vision spike and backend pipeline in small increments |
-| First UI commit | `fee83b6` — **2026-11-17** — “Initial UI: six-scene EnigmaGift flow” |
-| Public repo | `https://github.com/udirobert/enigmagift` — public; GitHub creation time observed as **2026-11-17T14:27:17Z** |
-| Commit shape | Incremental multi-commit history when checked on 2026-11-26, consistent with work built during the event rather than a squashed import. The public judges' view is `origin/main`; local-only commits do not count unless pushed before the deadline |
+| Evidence                | Detail                                                                                                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First commit            | `26049a1` — **2026-11-17** — “EnigmaGift: research log and concept”                                                                                                                                                                                 |
+| First-commit contents   | Only `notes/CONCEPT.md` and `notes/RESEARCH.md`; no imported application code                                                                                                                                                                       |
+| Early product evolution | Later commits on 2026-11-17 reworked the mechanic, added the README, initial UI, vision spike and backend pipeline in small increments                                                                                                              |
+| First UI commit         | `fee83b6` — **2026-11-17** — “Initial UI: six-scene EnigmaGift flow”                                                                                                                                                                                |
+| Public repo             | `https://github.com/udirobert/enigmagift` — public; GitHub creation time observed as **2026-11-17T14:27:17Z**                                                                                                                                       |
+| Commit shape            | Incremental multi-commit history when checked on 2026-11-26, consistent with work built during the event rather than a squashed import. The public judges' view is `origin/main`; local-only commits do not count unless pushed before the deadline |
 
 This is the important distinction: an **old idea** would have been acceptable,
 but an old codebase would not. EnigmaGift's history starts with concept notes
@@ -68,7 +68,7 @@ The Kane integration is not just a one-off command. It is committed project
 infrastructure:
 
 - `spec/photo-gift.md` — requirements source for the photo-gift journey.
-- `spec/fixtures.json` — fixture constants for live, revoked and unknown gift
+- `spec/fixtures.json` — non-secret fixture constants plus the token-injection contract; live/revoked bearer tokens are supplied locally or by CI, never committed
   links on the production API, plus image fixtures and a synthetic broken-image
   fixture implemented by the local verification proxy.
 - `.testmuai/tests/` — **13 active committed `_test.md` browser tests**,
@@ -141,15 +141,15 @@ rather than blindly trusted, but it is not a substitute for a clean passing run.
 
 ## Fit against the judging bars
 
-| Bar / dimension | Assessment |
-| --- | --- |
-| Works end to end | Strong for the photo-gift journey; the verified photo-gift surface exists at `https://enigmagift-room.trustfall.workers.dev/?photo=1`. Whole-product proof is broader than the committed Kane suite. |
-| Kane caught or proved something | Strong on proof: the suite verifies real browser behaviour and the deploy gate blocks failed builds. Weaker on “caught a real product bug”; the documented Kane failure was primarily an assertion mismatch. |
-| Agent ↔ Kane closed loop | Stronger after deadline-day repair: the gate writes an agent-readable failure digest, the agent used it to separate product behaviour from test-authoring drift, repaired the suite, and replayed it. This is agent-in-the-loop repair rather than a fully automated self-healing system. |
-| Ships | Strong if scoped to the photo-gift journey. |
-| Verified | Strong committed foundation, but needed fresh public/shareable run evidence and the skipped fixture resolved. |
-| Closed loop | Agent-in-the-loop repair is real and documented; not a fully automated self-healing system. |
-| Craft | Strong product craft, but hackathon craft also required the video, posts and judge narrative. |
+| Bar / dimension                 | Assessment                                                                                                                                                                                                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Works end to end                | Strong for the photo-gift journey; the verified photo-gift surface exists at `https://enigmagift-room.trustfall.workers.dev/?photo=1`. Whole-product proof is broader than the committed Kane suite.                                                                                      |
+| Kane caught or proved something | Strong on proof: the suite verifies real browser behaviour and the deploy gate blocks failed builds. Weaker on “caught a real product bug”; the documented Kane failure was primarily an assertion mismatch.                                                                              |
+| Agent ↔ Kane closed loop        | Stronger after deadline-day repair: the gate writes an agent-readable failure digest, the agent used it to separate product behaviour from test-authoring drift, repaired the suite, and replayed it. This is agent-in-the-loop repair rather than a fully automated self-healing system. |
+| Ships                           | Strong if scoped to the photo-gift journey.                                                                                                                                                                                                                                               |
+| Verified                        | Strong committed foundation, but needed fresh public/shareable run evidence and the skipped fixture resolved.                                                                                                                                                                             |
+| Closed loop                     | Agent-in-the-loop repair is real and documented; not a fully automated self-healing system.                                                                                                                                                                                               |
+| Craft                           | Strong product craft, but hackathon craft also required the video, posts and judge narrative.                                                                                                                                                                                             |
 
 ## What would have been required to submit EnigmaGift
 
@@ -179,12 +179,12 @@ It immediately did the thing the hackathon cares about: Kane did not simply
 "pass tests"; it exposed places where the requirements, tests and shipped
 product had drifted apart.
 
-| Kane result | Triage | Action |
-| --- | --- | --- |
-| `device-picker-excludes-non-jpeg-photos` failed | Requirement drift, not an application defect. The product intentionally accepts JPEG, PNG and WebP locally, then normalizes the image to a clean JPEG before upload. The requirements still said JPEG-only; the accept list also advertised HEIC/HEIF even though browser normalization could not reliably decode them. | `spec/photo-gift.md` corrected and the HEIC/HEIF accept entries removed; suite reconciliation started through the assurance workflow. |
-| `blocked-local-storage-keeps-the-gift-draft-in-this-tab` failed | Requirement/test imprecision. The implementation uses IndexedDB-backed persistent storage, not localStorage. Blocking only localStorage does not create the condition the requirement meant. | Requirement corrected to “persistent storage”; test redesign required rather than weakening the product. |
-| `saved-recipient-preview-returns-to-unchanged-gift-editor` failed | Requirement ambiguity. `Open the note` is intentionally hidden until the note is found; it is not an initial hunt control. | Requirement corrected to say the control appears once the note is found. |
-| `editing-creates-a-new-link-without-changing-the-earlier-gift` failed | Automation/test-authoring issue, not a product failure. Chrome’s browser chrome is outside the page automation surface, so pasting a copied link into the address bar did not reliably navigate; the replay then checked the edited in-page preview. | Step wording repaired to use the product’s intended history path: browser Back returns to the original saved-gift page, then the recipient preview is opened and checked. |
+| Kane result                                                           | Triage                                                                                                                                                                                                                                                                                                                  | Action                                                                                                                                                                    |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `device-picker-excludes-non-jpeg-photos` failed                       | Requirement drift, not an application defect. The product intentionally accepts JPEG, PNG and WebP locally, then normalizes the image to a clean JPEG before upload. The requirements still said JPEG-only; the accept list also advertised HEIC/HEIF even though browser normalization could not reliably decode them. | `spec/photo-gift.md` corrected and the HEIC/HEIF accept entries removed; suite reconciliation started through the assurance workflow.                                     |
+| `blocked-local-storage-keeps-the-gift-draft-in-this-tab` failed       | Requirement/test imprecision. The implementation uses IndexedDB-backed persistent storage, not localStorage. Blocking only localStorage does not create the condition the requirement meant.                                                                                                                            | Requirement corrected to “persistent storage”; test redesign required rather than weakening the product.                                                                  |
+| `saved-recipient-preview-returns-to-unchanged-gift-editor` failed     | Requirement ambiguity. `Open the note` is intentionally hidden until the note is found; it is not an initial hunt control.                                                                                                                                                                                              | Requirement corrected to say the control appears once the note is found.                                                                                                  |
+| `editing-creates-a-new-link-without-changing-the-earlier-gift` failed | Automation/test-authoring issue, not a product failure. Chrome’s browser chrome is outside the page automation surface, so pasting a copied link into the address bar did not reliably navigate; the replay then checked the edited in-page preview.                                                                    | Step wording repaired to use the product’s intended history path: browser Back returns to the original saved-gift page, then the recipient preview is opened and checked. |
 
 At the same time, fresh passing evidence was produced for the core creation,
 marker-placement, clue-limit and closed-link behaviours. Those public links are
