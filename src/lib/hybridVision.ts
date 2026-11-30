@@ -1,14 +1,14 @@
-import { initializeApp, getApp, getApps } from "firebase/app";
+import { initializeApp, getApp, getApps } from "@firebase/app";
 import {
   initializeAppCheck,
   ReCaptchaEnterpriseProvider,
-} from "firebase/app-check";
+} from "@firebase/app-check";
 import {
   getAI,
   getGenerativeModel,
   GoogleAIBackend,
   InferenceMode,
-} from "firebase/ai";
+} from "@firebase/ai";
 
 // Firebase web config is a public client identifier, not a server secret. The
 // App Check token/debug token are the sensitive pieces and must never be
